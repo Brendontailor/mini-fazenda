@@ -1,6 +1,6 @@
 # Créditos — Mini Fazenda
 
-Versão brasileira, feita no Brasil, com orgulho. 🇧🇷
+Versão do Brendon sobre a recriação do Douglas — os dois brasileiros, feita no Brasil, com orgulho. 🇧🇷
 
 Este repositório é **público**. Quem modificar ou
 derivar este trabalho deve manter estes créditos e levar o nome do Brasil pra
@@ -30,7 +30,7 @@ Se você modificar, adaptar ou derivar esta versão:
 2. Mantenha os créditos dos autores de sons e músicas listados em
    `assets/sons/CREDITOS.txt`.
 3. Não remova estes avisos nem os créditos dos arquivos.
-4. Leve o nome do Brasil pra frente: esta é uma versão brasileira, feita no
+4. Leve o nome do Brasil pra frente: esta é a versão do Brendon, feita no
    Brasil — mantenha essa identidade e esse orgulho em qualquer derivado.
 5. Não use comercialmente sem autorização dos autores envolvidos.
 

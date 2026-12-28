@@ -1,6 +1,6 @@
 # Como modificar — Mini Fazenda
 
-Versão brasileira, feita no Brasil, com orgulho. 🇧🇷
+Versão do Brendon sobre a recriação do Douglas — os dois brasileiros, feita no Brasil, com orgulho. 🇧🇷
 
 Este repositório é **público**. Antes de mexer, leia
 [`CREDITOS.md`](CREDITOS.md) e a seção "Origem e direitos" do

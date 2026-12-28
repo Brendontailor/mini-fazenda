@@ -1,6 +1,6 @@
 # Última versão — 28/12/2026
 
-Versão brasileira da Mini Fazenda, com créditos a **Brendon Tailor dos
+Versão do Brendon da Mini Fazenda, sobre a recriação do Douglas (os dois brasileiros), com créditos a **Brendon Tailor dos
 Santos Cavalheiro** (esta versão) e a
 [**@DouglasOliveiraPicouto**](https://github.com/DouglasOliveiraPicouto)
 (recriação original). Levando o nome do Brasil pra frente. 🇧🇷

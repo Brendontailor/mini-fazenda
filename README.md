@@ -25,7 +25,7 @@ este jogo é uma homenagem de fã, sem código nem assets da Vostu.
 
 ## Créditos e uso
 
-Versão brasileira, feita no Brasil, com orgulho. 🇧🇷
+Versão do Brendon sobre a recriação do Douglas — os dois brasileiros, feita no Brasil, com orgulho. 🇧🇷
 
 Este repositório é **público**. Quem modificar ou derivar esta
 versão deve:
