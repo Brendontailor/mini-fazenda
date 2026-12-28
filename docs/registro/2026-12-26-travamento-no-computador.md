@@ -1,0 +1,21 @@
+# Jogo leve no computador
+
+- **Quem:** Claude
+- **Situação:** publicado (v316), falta o Douglas conferir no computador dele
+- **Objetivo:** no computador o jogo trava muito, no navegador e instalado; no celular roda bem. Achar a causa e corrigir sem piorar o celular.
+- **Arquivos:** `src/game/pace.js` (novo), `src/game/farm.js`, `src/game/sheet.js`, `src/game/sky.js`, `src/game/farmer3d.js`, `src/main.js` (só o relatório de problema) e `styles/game.css`
+- **Causa:** no computador a fazenda ocupa a janela inteira e o jogo pedia desenhos sem folga. Parado, cada quadro levava mais tempo que a pausa entre eles, e a proteção para máquina lenta só valia com o personagem andando. Arrastar a tela ou dar zoom refazia a mata, o campo e as estrelas a cada quadro. O computador do Douglas não foi medido: ainda não se sabe se o navegador dele está sem aceleração gráfica, o que agravaria tudo isso.
+- **O que mudou (só no computador, menos onde está dito):**
+  - A paisagem pronta sobra um quarto de tela para cada lado: arrastar só a desloca. No zoom ela estica e fica nítida de novo quando a roda para. As estrelas seguem a mesma imagem.
+  - `Pace` mede o tempo entre quadros o tempo todo, também parado, e baixa a definição em até quatro níveis (de 1 a 0,5). Sem aceleração gráfica, já começa no terceiro.
+  - Parado, ou só com bichos andando, sobra pelo menos metade do tempo para os cliques.
+  - Monitores acima de 60 Hz desenham no máximo uns 80 quadros por segundo.
+  - Telas com até 1,25 ponto por pixel usam as imagens e a textura do personagem no tamanho das do celular.
+  - As janelas do presente, do clima e parecidas não embaçam mais a fazenda atrás, só escurecem.
+  - Em todos os aparelhos, a paisagem é copiada ponto a ponto, sem redimensionar.
+  - O relatório de problema do menu Mais traz `drawing`: placa de vídeo, definição e tempos do desenho.
+  - Nada mudou em `state` nem no progresso salvo.
+- **Decisões:** com pouca bateria o navegador limita tudo a 30 quadros por segundo; `Pace` reconhece isso e não baixa a definição. No celular continua valendo `watchSpeed`, sem mudança. A definição baixada só volta ao reabrir o jogo, para não ficar oscilando.
+- **Medidas (Chromium sem placa de vídeo, 1920 × 1080, fazenda cheia, de dia, antes → agora):** quadros por segundo da página, parado, de 22 para 54; andando, de 18 para 44; arrastando, de 31 para 53. Parte do ganho vem da definição menor. Com a definição cheia, de noite, cada quadro arrastando foi de 100 para 67 ms.
+- **Testado:** em Chromium, computador e celular simulados: colher, plantar e abrir a Loja. No computador, também dia, noite, andar, arrastar e zoom, com a paisagem e as estrelas comparadas lado a lado. Em Node, o `Pace` com 60 e 144 Hz, 30 quadros por bateria, máquina lenta e engasgo isolado. **Não testado:** computador com placa de vídeo, o do Douglas, celular de verdade, Safari, visita a um amigo e pesca.
+- **O que falta:** o Douglas conferir no computador dele. Se ainda travar, pedir o relatório de problema e olhar `drawing`.

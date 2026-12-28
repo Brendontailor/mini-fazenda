@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7a4a21">
+  <meta name="description" content="Cuide da sua fazenda, plante, colha e faça sua propriedade crescer.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mini Fazenda">
+  <title>Mini Fazenda</title>
+  <link rel="icon" href="assets/farm-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icone-180.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles/game.css">
+  <script>
+    // Antes de desenhar: no navegador começa pela abertura; instalado, vai direto para a fazenda.
+    if (!navigator.standalone && !matchMedia("(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui)").matches) document.documentElement.classList.add("opening-on");
+    // O convite de instalação pode chegar antes do jogo; src/ui/opening.js usa depois.
+    addEventListener("beforeinstallprompt", event => { event.preventDefault(); window.installInvite = event; dispatchEvent(new Event("farm:installable")); });
+  </script>
+</head>
+<body class="mobile-view-farm">
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon">🌻</span><div><strong>Mini Fazenda</strong><small>Um cantinho para crescer</small></div></div>
+      <div class="stats">
+        <div class="stat farmer-chip"><span class="farmer-avatar" aria-hidden="true">🧑‍🌾</span><span class="farmer-name">Minha Fazenda</span></div>
+        <div class="stat"><i class="coin" aria-hidden="true"></i><b id="coins">100</b></div>
+        <button class="stat" id="levelStat" type="button" aria-label="Ver níveis e pedidos"><i class="ic ic-estrela" aria-hidden="true"></i><b id="level">1</b><small>Nível</small></button>
+        <div class="stat xp-wrap"><div class="xp-label"><span>Experiência</span><b id="xpText">0 / 50</b></div><div class="xp-track"><i id="xpBar"></i></div></div>
+      </div>
+    </header>
+    <section class="game-layout">
+      <section class="world-panel">
+        <div class="canvas-wrap"><canvas id="farmCanvas" aria-label="Fazenda isométrica interativa. Toque no terreno livre para movimentar seu personagem."></canvas><div class="rain" hidden aria-hidden="true"><i></i><i></i></div><div class="plot-actions" id="plotActions" hidden role="group" aria-label="Ações do canteiro"><strong id="plotSelectedLabel">🟫 Canteiro selecionado</strong><button id="plotUseBtn" type="button">Plantar / colher</button><button id="plotMoveBtn" class="plot-choice" type="button">↔ Mover</button><button id="plotGroupBtn" class="plot-choice" type="button">✓ Selecionar vários</button><button id="plotRemoveBtn" class="plot-choice" type="button">Remover</button><button id="plotCloseBtn" type="button" aria-label="Fechar opções">✕</button></div><div class="pond-actions" id="pondActions" hidden data-mode="selected" role="group" aria-label="Ações da lagoa"><strong>💧 Lagoa selecionada</strong><button id="pondRemoveBtn" type="button">Remover lagoa</button><button id="pondAddBtn" type="button">＋ Adicionar lagoa</button><button id="pondCloseBtn" type="button" aria-label="Fechar opções">✕</button></div><div class="seed-picker" id="seedPicker" hidden role="group" aria-label="Escolher semente"><div class="seed-picker-head"><strong class="seed-picker-title"></strong><button class="seed-picker-close" type="button" aria-label="Fechar sementes">✕</button></div><div class="sow-where" hidden><button type="button" data-sow="all"><b>🚜 Terreno todo</b><small></small></button><button type="button" data-sow="parts"><b>✏️ Escolher partes</b><small>Uma semente em cada parte</small></button></div><div class="seed-picker-list"></div><div class="sow-plan" hidden><span aria-live="polite"></span><button type="button" data-sow="undo">↩ Desfazer</button><button type="button" data-sow="go" class="primary">Plantar</button></div></div><div class="zoom-controls" aria-label="Controles de visualização"><button type="button" data-zoom="in" aria-label="Aumentar zoom">+</button><button type="button" data-zoom="out" aria-label="Diminuir zoom">−</button><button type="button" data-zoom="reset" aria-label="Centralizar fazenda"><i class="ic ic-casinha" aria-hidden="true"></i></button><button type="button" id="giftBtn" data-account aria-label="Presente diário"><i class="ic ic-presente" aria-hidden="true"></i></button><button type="button" id="missionBtn" aria-label="Missões e medalhas"><i class="ic ic-alvo" aria-hidden="true"></i><i class="nav-badge" hidden></i></button><button type="button" id="traderBtn" aria-label="Vendedor viajante" hidden><i class="ic ic-mala" aria-hidden="true"></i></button><button type="button" id="fishBtn" aria-label="Pescar no lago"><i class="ic ic-pesca" aria-hidden="true"></i></button><button type="button" id="areaBtn" data-start-area aria-label="Selecionar e mover várias coisas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M12 4h4v0M4 12v4M20 8v0M4 16v4h4M16 4h4v4"/><path d="M12 12l8 3-3.4 1.6L15 20z" fill="currentColor"/></svg></button><button type="button" id="weatherBtn" aria-label="Clima">☀️</button><button type="button" id="soundBtn" aria-label="Som" aria-pressed="true"></button><button type="button" id="fullscreenBtn" aria-label="Tela cheia" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div><div class="hint" id="hint">Toque em um canteiro para plantar 🌱</div><div class="land-confirm" id="landConfirm" hidden role="dialog" aria-modal="true" aria-labelledby="landConfirmTitle"><div class="land-confirm-card"><span class="land-confirm-icon">🪵</span><h2 id="landConfirmTitle">Deseja comprar terreno?</h2><p>O terreno será adicionado à sua fazenda.</p><strong class="land-confirm-price" id="landConfirmPrice"><i class="coin" aria-hidden="true"></i> 80 moedas</strong><div class="land-confirm-actions"><button id="landConfirmCancel" type="button">Não</button><button id="landConfirmBuy" type="button">Sim, comprar</button></div></div></div>
+          <div class="mode-bar" id="plotBar" hidden role="group" aria-label="Preparar terra"><strong><span id="plotBarIcon" aria-hidden="true">🟫</span> <span id="plotBarCount" aria-live="polite"></span></strong><button id="plotUndoBtn" type="button">↩ Desfazer</button><button id="plotDoneBtn" class="primary" type="button">✓ Pronto</button></div>
+          <div class="mode-bar item-bar" id="groupBar" hidden role="group" aria-label="Canteiros escolhidos"><strong id="groupLabel" aria-live="polite"></strong><button id="groupMoveBtn" class="primary" type="button">↔ Mover</button><button id="groupRemoveBtn" type="button">Remover</button><button id="groupCloseBtn" type="button" aria-label="Cancelar">✕</button><button id="groupPlaceBtn" class="primary" type="button" hidden>✓ Pronto</button><button id="groupBackBtn" type="button" hidden>Voltar</button></div>
+          <div class="mode-bar item-bar" id="areaBar" hidden role="group" aria-label="Selecionar e mover"><strong data-area="label" aria-live="polite"></strong><button data-area="move" class="primary" type="button">↔ Mover</button><button data-area="clear" type="button">Limpar</button><button data-area="close" type="button" aria-label="Cancelar">✕</button><button data-area="place" class="primary" type="button" hidden>✓ Pronto</button><button data-area="back" type="button" hidden>Voltar</button></div>
+          <div class="mode-bar item-bar" id="fenceBar" hidden role="group" aria-label="Instalar cercas"><strong id="fenceBarLabel" aria-live="polite"></strong><button id="fenceBuyBtn" type="button"></button><button id="fenceUndoBtn" type="button">↩ Desfazer</button><button id="fenceDoneBtn" class="primary" type="button">✓ Pronto</button></div>
+          <div class="mode-bar item-bar" id="animalActions" hidden role="group" aria-label="Ações do animal"><strong id="animalActionsLabel"></strong><button id="animalCollectBtn" class="primary" type="button" hidden></button><button id="animalTurnBtn" type="button">⇄ Girar</button><button id="animalMoveBtn" type="button">↔ Mover</button><button id="animalSellBtn" type="button"></button><button id="animalCloseBtn" type="button" aria-label="Fechar">✕</button></div>
+          <div class="mode-bar item-bar" id="witherBar" hidden role="group" aria-label="Plantas murchas"><strong id="witherLabel" aria-live="polite"></strong><button id="reviveBtn" class="primary" type="button"></button><button id="clearWitheredBtn" type="button">Limpar</button><button id="witherCloseBtn" type="button" aria-label="Fechar">✕</button></div>
+          <div class="mode-bar item-bar" id="itemPlaceBar" hidden role="group" aria-label="Escolher o lugar do item"><strong id="itemPlaceLabel"></strong><button id="itemFlipBtn" type="button">⇄ Girar</button><button id="itemPlaceBtn" class="primary" type="button">✓ Colocar</button><button id="itemPlaceCancelBtn" type="button" aria-label="Cancelar">✕</button></div>
+          <div class="mode-bar item-card" id="itemActions" hidden role="group" aria-label="Ações do item"><span class="item-card-art" data-card="art" aria-hidden="true"></span><div class="item-card-info" aria-live="polite"><strong data-card="name"></strong><small data-card="status"></small><div class="goal-bar" data-card="bar" role="progressbar" aria-label="Espaço usado" aria-valuemin="0" hidden><i></i></div></div><button id="itemActionsCloseBtn" type="button" aria-label="Fechar">✕</button><div class="item-card-main"><button id="itemFillBtn" class="primary" type="button">Encher</button><button data-silo-feed="wheat" class="primary" type="button" hidden></button><button data-silo-feed="corn" class="primary" type="button" hidden></button><button id="itemWorkBtn" class="primary" type="button" hidden></button><button id="itemHenBtn" class="primary" type="button" hidden></button><button id="itemRoomBtn" class="item-card-room" type="button" hidden></button></div><div class="item-card-foot"><button id="itemMoveBtn" type="button">↔ Mover</button><button id="itemStoreBtn" type="button">Guardar</button></div></div>
+          <div class="mode-bar item-card" id="coolerBar" hidden role="group" aria-label="Resfriador de leite"><span class="item-card-art" data-card="art" aria-hidden="true"></span><div class="item-card-info" aria-live="polite"><strong data-card="name"></strong><small data-card="status"></small><div class="goal-bar" data-card="bar" role="progressbar" aria-label="Espaço usado" aria-valuemin="0" hidden><i></i></div></div><button id="coolerCloseBtn" type="button" aria-label="Fechar">✕</button><div class="item-card-main"><button id="coolerRoomBtn" class="item-card-room" type="button"></button></div><div class="item-card-foot"><button id="coolerMoveBtn" type="button">↔ Mover</button></div></div>
+          <div class="factory-panel" id="factoryPanel" hidden role="group" aria-label="Fábrica">
+            <div class="factory-head"><strong data-factory="title"></strong><span data-factory="status"></span><button data-factory="close" type="button" aria-label="Fechar">✕</button></div>
+            <ol class="factory-queue" data-factory="queue" aria-label="Fila de produção"></ol>
+            <div class="factory-recipes" data-factory="recipes"></div>
+            <div class="factory-foot"><button data-factory="collect" class="primary" type="button" hidden></button><button data-factory="reform" type="button" hidden></button><button data-factory="move" type="button">↔ Mover</button><button data-factory="store" type="button">Guardar</button></div>
+          </div>
+          <div class="factory-panel" id="greenhousePanel" hidden role="group" aria-label="Estufa">
+            <div class="factory-head"><strong data-greenhouse="title"></strong><span data-greenhouse="status"></span><button data-greenhouse="close" type="button" aria-label="Fechar">✕</button></div>
+            <ol class="factory-queue" data-greenhouse="beds" aria-label="Canteiros da estufa"></ol>
+            <div class="factory-recipes" data-greenhouse="seeds"></div>
+            <div class="factory-foot"><button data-greenhouse="harvest" class="primary" type="button" hidden></button><button data-greenhouse="move" type="button">↔ Mover</button></div>
+          </div>
+          <div class="factory-panel build-panel" id="buildPanel" hidden role="group" aria-label="Obra">
+            <div class="factory-head"><strong data-build="title"></strong><span data-build="status"></span><button data-build="close" type="button" aria-label="Fechar">✕</button></div>
+            <ol class="build-steps" data-build="steps" aria-label="Etapas da obra"></ol>
+            <ul class="build-needs" data-build="needs" aria-label="O que falta entregar"></ul>
+            <p data-build="gain"></p>
+            <div class="factory-foot"><button data-build="deliver" class="primary" type="button"></button><button data-build="move" type="button">↔ Mover</button></div>
+          </div>
+          <div class="factory-panel stall-panel" id="stallPanel" hidden role="group" aria-label="Banca de feira">
+            <div class="factory-head"><strong>Banca de feira</strong><span data-stall="status"></span><button data-stall="close" type="button" aria-label="Fechar">✕</button></div>
+            <ol class="stall-lots" data-stall="lots" aria-label="À venda na banca"></ol>
+            <div class="factory-recipes" data-stall="goods" aria-label="No Armazém"></div>
+            <div class="factory-foot"><button data-stall="collect" class="primary" type="button" hidden></button><button data-stall="move" type="button">↔ Mover</button><button data-stall="store" type="button">Guardar</button></div>
+          </div>
+          <div class="factory-panel stall-panel trader-panel" id="traderPanel" hidden role="group" aria-label="Vendedor viajante">
+            <div class="factory-head"><strong>Vendedor viajante</strong><span data-trader="status"></span><button data-trader="close" type="button" aria-label="Fechar">✕</button></div>
+            <div class="factory-recipes" data-trader="goods" aria-label="Na carroça"></div>
+            <p data-trader="note"></p>
+          </div>
+          <div class="fishing-panel" id="fishingPanel" hidden role="group" aria-label="Pescar no lago">
+            <div class="fishing-head"><strong>🎣 Lago</strong><span data-fishing="stock"></span><button class="album-button" data-fishing="album" data-fish-album type="button" aria-haspopup="dialog" aria-label="Álbum de peixes"><span aria-hidden="true">📖</span><b>Álbum</b><small data-album-count></small></button><button data-fishing="close" type="button" aria-label="Parar de pescar">✕</button></div>
+            <ul class="fishing-list" data-fishing="list" aria-label="Peixes do lago"></ul>
+            <div class="fishing-info" data-fishing="info" aria-live="polite"></div>
+            <div class="fishing-meters" data-fishing="meters" hidden><span>Peixe</span><div><i data-fishing="line"></i></div><span>Força na linha</span><div><i class="tension" data-fishing="tension"></i></div></div>
+            <button class="fishing-button" data-fishing="button" type="button"></button>
+          </div>
+          <div class="fence-actions" id="fenceActions" data-mode="selected" hidden role="group" aria-label="Ações da cerca">
+            <strong class="fence-selected-label">🪵 Cerca selecionada</strong>
+            <button id="fenceMoveBtn" type="button">↔ Mover</button>
+            <button data-start-area type="button" aria-label="Selecionar e mover várias coisas">Selecionar</button>
+            <button id="fenceStoreBtn" type="button">Guardar</button>
+            <button id="fenceCancelBtn" type="button" aria-label="Fechar opções">✕</button>
+          </div></div>
+      </section>
+      <aside class="side-panel">
+        <section class="panel-card" id="ordersPanel"><div class="panel-title"><span><i class="ic ic-prancheta" aria-hidden="true"></i></span><div><h2>Pedidos dos vizinhos</h2><p>Pagam mais que a venda no Armazém</p></div><button class="panel-close" type="button" aria-label="Fechar">✕</button></div>
+          <div class="goal-tabs" id="goalTabs" role="group" aria-label="Pedidos, missões e medalhas"><button type="button" data-tab="orders" aria-pressed="true">Pedidos</button><button type="button" data-tab="missions" aria-pressed="false">Missões<i class="nav-badge" hidden></i></button><button type="button" data-tab="medals" aria-pressed="false">Medalhas<i class="nav-badge" hidden></i></button></div>
+          <div data-goals="orders"><div class="order-list" id="orderList"></div>
+          <div class="level-next" id="levelNext"></div>
+          <details class="level-all"><summary>Ver todos os níveis</summary><ol id="levelList"></ol></details></div>
+          <div data-goals="missions" hidden><div class="order-list mission-list" id="missionList"></div><p class="goal-note" id="missionNote"></p><h3 class="storage-title" id="storageTitle" hidden>Mais espaço nas máquinas</h3><div class="order-list storage-list" id="storageList"></div></div>
+          <div data-goals="medals" hidden><div class="medal-top"><p class="goal-note" id="medalNote"></p><button type="button" id="medalTakeAll" hidden>Receber todas</button></div><ul class="medal-list" id="medalList"></ul></div></section>
+        <section class="panel-card" id="landPanel"><div class="panel-title"><span><i class="ic ic-carrinho" aria-hidden="true"></i></span><div><h2>MiniLoja</h2><p>Animais, sementes, itens, terreno e roupas</p></div><button class="panel-close" type="button" aria-label="Fechar">✕</button></div>
+          <div class="shop-tabs" id="shopTabs" role="group" aria-label="Tipos de compra"></div>
+          <div class="shop-amounts" id="shopAmounts" role="group" aria-label="Sementes por compra" hidden></div>
+          <div class="dresser" id="dresser" hidden>
+            <canvas id="dresserCanvas" width="420" height="420" tabindex="0" role="img" aria-label="Seu personagem. Arraste ou use as setas para girar."></canvas>
+            <div class="dresser-side">
+              <p id="dresserNote" aria-live="polite"></p>
+              <b>Cor da pele</b><div class="skin-list" id="shopSkins" role="group" aria-label="Cor da pele"></div>
+            </div>
+            <div class="dresser-slots" id="dresserSlots" role="group" aria-label="Tipo de peça"></div>
+          </div>
+          <ul class="shop-list" id="shopList"></ul>
+          <p class="shop-help" id="shopHelp" hidden>O que está com 🔒 libera quando você sobe de nível, colhendo e entregando pedidos.</p>
+        </section>
+        <section class="panel-card inventory" id="warehousePanel"><div class="panel-title"><span><i class="ic ic-cesta" aria-hidden="true"></i></span><div><h2>Depósito</h2><p>O que você tem guardado</p></div><button class="panel-close" type="button" aria-label="Fechar">✕</button></div><div class="shop-tabs goods-tabs" id="warehouseTabs" role="group" aria-label="Tipos de produto"></div><div id="inventoryList"></div><button class="album-button" data-fish-album type="button" aria-haspopup="dialog"><span aria-hidden="true">📖</span><b>Álbum de peixes</b><small data-album-count></small></button></section>
+        <section class="panel-card" id="helpPanel"><div class="panel-title"><span><i class="ic ic-menu" aria-hidden="true"></i></span><div><h2>Mais</h2><p>Conta, ajuda e ajustes</p></div><button class="panel-close" type="button" aria-label="Fechar">✕</button></div>
+          <div class="more-menu" id="moreMenu">
+            <details class="more-item" id="moreGuide"><summary><span class="more-icon" aria-hidden="true">📖</span><span class="more-name"><b>Como jogar</b><small>Plantar, vender, animais e perigos</small></span></summary><div class="more-body more-guide">
+              <button id="guideAgainBtn" class="primary" type="button">👆 Mostrar na fazenda como plantar e vender</button>
+              <h3>⌨️ Atalhos no computador</h3><ul><li><b>Espaço</b>: ação do canteiro selecionado (plantar/colher).</li><li><b>M</b>: abre e fecha a MiniLoja. <b>P</b>: Pedidos. <b>D</b>: Depósito. <b>F</b>: Fazenda.</li><li><b>Esc</b>: fecha a janela da frente. <b>+</b> e <b>−</b>: zoom. <b>C</b>: centraliza a câmera.</li></ul>
+              <h3>🌱 Plantar e colher</h3><ul><li>Toque em um canteiro vazio e escolha a semente. Passe o dedo pelos canteiros para plantar em vários.</li><li>Quando a planta estiver pronta, toque ou passe o dedo para colher e ganhar XP.</li><li>Quando chove, as plantas crescem duas vezes mais rápido.</li><li>Depois da chuva nascem cogumelos na beira da mata, também com o jogo fechado. Toque neles para recolher: eles somem depois de 1 dia.</li><li>Depois de pronta, a planta espera 1 dia, também com o jogo fechado. Nas últimas 6 horas ela fica amarelada e, se ninguém colher, murcha.</li><li>Toque em uma planta murcha para limpar os canteiros de graça ou usar a Fórmula Reviver, que recupera a fazenda toda de uma vez. Ela fica em Loja, Sementes.</li></ul>
+              <h3>🪙 Ganhar moedas</h3><ul><li>Em Pedidos, entregue o que os vizinhos querem: eles pagam mais e dão XP.</li><li>No Armazém, venda o que você colheu.</li><li>A banca de feira, em Loja, Construir, paga 20% a mais: ponha os produtos nela e volte depois para receber. Ela vende também com o jogo fechado.</li><li>Todo dia tem um presente na fazenda, no botão da caixa. O sétimo traz um enfeite raro, que não dá para comprar.</li><li>Suba de nível para liberar sementes e itens novos.</li></ul>
+              <h3>🎯 Missões e medalhas</h3><ul><li>Todo dia chegam três missões, no botão 🎯 da fazenda ou em Pedidos. Cada uma dá moedas e XP, e cumprir as três dá um prêmio a mais.</li><li>As medalhas guardam os grandes feitos da fazenda, como o primeiro pirarucu. Cada uma tem bronze, prata e ouro.</li></ul>
+              <h3>🌳 Árvores</h3><ul><li>Em Loja, Árvores, compre uma muda e escolha o lugar dela no gramado.</li><li>Ela leva de 1 a 3 dias para crescer, menos se chover, também com o jogo fechado. Adulta, dá frutas de tempos em tempos, sem precisar replantar.</li><li>Toque na árvore para colher, ver quanto falta ou mudar de lugar.</li></ul>
+              <h3>🐮 Animais</h3><ul><li>A vaca dá leite quando tem um bezerro. A vaca com bezerro, na Loja, já chega dando leite. A solteira precisa de um boi para ter o primeiro.</li><li>Ovelhas dão lã, cabras dão leite de cabra, porcos acham cogumelos e patas botam ovos no ninho. Quando algo fica pronto, aparece em cima do animal ou do ninho: toque ali e o personagem vai recolher.</li><li>Com muitos animais, use as máquinas de Loja, Produção: a ordenhadeira de cabras, a casa de tosquia e o coletor de cogumelos coletam sozinhos, também com o jogo fechado. Toque na máquina para recolher tudo de uma vez.</li><li>O resfriador e as máquinas de coleta começam com espaço para 50. Cada um tem três missões: cumpra as três, em Pedidos, Missões, para aumentar o espaço de graça. São vários níveis, até 500.</li><li>Toque no animal para coletar, girar, mover ou vender.</li><li>De dia, os patos nadam no lago e passeiam na beira. À noite, voltam para o ninho. Para mudar o ninho de lugar, toque nele e em Mover.</li><li>Com um pato macho na fazenda, cada pata tem 3 patinhos de tempos em tempos. Eles seguem a mãe em fila e, em 2 dias, viram adultos. Com 12 patos, não nascem mais.</li><li>O cavalo leva as entregas: com ele na fazenda, os vizinhos pagam 20% a mais nos pedidos.</li><li>Coloque um boi ao lado de uma vaca, sem cerca no meio: ela fica prenhe e nasce um bezerro. O bezerro nasce em 1 dia e, em mais 2, vira vaca, ou às vezes boi. Para não nascerem mais, separe os dois.</li><li>Depois que o bezerro cresce, ou se você vender o bezerro, a vaca ainda dá leite por 3 dias. Deixe o boi ao lado dela para nascer outro a tempo.</li><li>Para vender um animal, toque nele e em Vender. Galinhas, o cachorro e o gato não são vendidos. Vacas e bois criados desde bezerro valem mais.</li><li>O galinheiro vem vazio: compre galinhas para ele. Quanto mais galinhas, mais ovos.</li><li>O cachorro segue você. Na Loja, em Animais, há uma casinha para ele e um cantinho para o gato.</li></ul>
+              <h3>🏠 Construir</h3><ul><li>Em Loja, Construir, comece uma obra e escolha o lugar: casa, celeiro, silo, moinho ou estufa.</li><li>Toque na obra e entregue moedas e produtos do Armazém. Ela sobe em três etapas.</li><li>O celeiro pronto apressa vacas, cabras, ovelhas, porcos e patas. A casa pronta tem uma cozinha.</li><li>Silo: guarde trigo ou milho nele, e vacas, cabras, ovelhas, porcos e patas rendem em dobro enquanto houver ração.</li><li>Moinho: faz farinha e fubá, para macarrão e broa na fábrica e para pizza e bolo de fubá na cozinha.</li><li>Estufa: 8 canteiros onde a planta cresce 2 vezes mais rápido, não murcha e fica longe dos bichos.</li></ul><h3>🏭 Fábrica</h3><ul><li>Transforme trigo em pão, leite de vaca ou de cabra em queijo e as frutas em sucos, geleias e bananada, que valem mais.</li></ul><h3>🚜 Máquinas</h3><ul><li>A plantadeira (nível 10) e a colheitadeira (nível 12) ficam em Loja, Produção.</li><li>Toque na máquina e em Plantar ou Colher. Seu personagem dirige por toda a fazenda, 3 fileiras por vez.</li><li>O galpão, em Loja, Construir, tem uma vaga para cada uma. Para guardar ou tirar uma máquina, toque nela e em Mover.</li><li>Na plantadeira, escolha o terreno todo ou só partes. Nas partes, toque em uma semente e passe o dedo nos canteiros; depois troque de semente e marque outra parte.</li><li>Elas não atravessam cercas: deixe uma porteira.</li></ul>
+              <h3>🎣 Pescar</h3><ul><li>Toque no lago, à esquerda da fazenda, ou no botão 🎣. Jogue a linha e toque quando a boia afundar.</li><li>Segure o botão para puxar e solte quando ele ficar vermelho, para a linha não arrebentar.</li><li>O pintado aparece mais à noite, o dourado, na chuva, e o tucunaré, de dia. Os peixes vão para o Armazém, e os vizinhos também pedem.</li><li>Os peixes voltam ao lago aos poucos, e duas vezes mais rápido quando chove.</li><li>O álbum, no lago e no Armazém, guarda os peixes que você já descobriu e o maior de cada um. Os grandes ganham três estrelas.</li></ul>
+              <h3>🐺 Visitas perigosas</h3><ul><li>A partir do nível 5 aparecem corvos no milho, no trigo, no girassol, no tomate, no morango e na uva. Depois vêm o ratinho, na cenoura, na batata, na melancia e na abóbora, e o lobo, no galinheiro.</li><li>De noite os corvos dormem, mas o ratinho e o lobo continuam por aí.</li><li>Toque no bicho e o personagem corre para espantar.</li><li>O espantalho protege a plantação por perto, o gato cuida do ratinho e o cachorro, do lobo.</li></ul>
+              <h3>🤝 Amigos</h3><ul><li>Em Mais, Amigos, troque códigos com quem você conhece e visite a fazenda da pessoa.</li><li>Espante os corvos de lá, ou o ratinho se for noite, para ganhar um agrado, uma vez por dia em cada fazenda.</li><li>Lá, toque ou passe o dedo nas plantas prontas para colher para o seu amigo. A colheita vai para o Armazém dele, e você ganha moedas e XP pelas primeiras 40 plantas do dia.</li><li>Quando um amigo visita você, um aviso conta o que ele fez.</li></ul>
+              <h3>🏡 Arrumar a fazenda</h3><ul><li>Na Loja, em Terreno, prepare canteiros e compre mais espaço.</li><li>Para mudar algo de lugar, toque nele e em Mover. No canteiro, segure o dedo um pouco antes.</li><li>Para mudar um curral inteiro, toque no botão de selecionar, na fazenda, e passe o dedo por cima dele. Cercas, animais, cocho, telheiro e canteiros ficam escolhidos. Arraste para o lugar novo e toque em Pronto.</li><li>Para mudar ou remover muitos canteiros juntos, segure o dedo em um, toque em Selecionar vários e passe o dedo nos outros.</li><li>À noite, os lampiões da Loja iluminam a fazenda.</li></ul>
+            </div></details>
+            <details class="more-item" id="accountPanel" data-account hidden><summary><span class="more-icon" aria-hidden="true">☁️</span><span class="more-name"><b>Minha conta</b><small id="accountNote"></small></span></summary><div class="more-body account-panel">
+              <div id="accountContent"></div>
+            </div></details>
+            <details class="more-item" id="friendsPanel" data-account hidden><summary><span class="more-icon" aria-hidden="true">🤝</span><span class="more-name"><b>Amigos</b><small id="friendsNote"></small></span></summary><div class="more-body account-panel friends-panel">
+              <div data-friends="out"><p>Visite a fazenda dos seus amigos e ajude a espantar os bichos de lá. Para isso, é preciso ter uma conta.</p><button type="button" class="primary" data-friends-action="login">Entrar ou criar conta</button></div>
+              <p data-friends="loading">Procurando seus amigos…</p>
+              <div data-friends="offline"><p>Sem conexão agora. Os amigos aparecem quando a internet voltar.</p><button type="button" data-friends-action="refresh">Tentar de novo</button></div>
+              <form data-friends="name"><label for="friendsName"><b>Que nome seus amigos vão ver na sua fazenda?</b></label><input id="friendsName" name="name" type="text" required minlength="2" maxlength="20" autocomplete="off" placeholder="Sítio da Lua"><p>Use um apelido, sem nome completo, telefone ou endereço. Seu e-mail nunca aparece.</p><button type="submit" class="primary">Salvar nome</button></form>
+              <div data-friends="ready">
+                <ul class="friend-list" data-friends="requests" aria-label="Pedidos de amizade"></ul>
+                <ul class="friend-list" data-friends="list" aria-label="Seus amigos"></ul>
+                <div class="friend-code"><span>Seu código de amigo</span><b data-friends="code"></b><button type="button" class="primary" data-friends-action="share">Enviar para um amigo</button></div>
+                <form data-friends="add"><label for="friendsCode"><b>Tem o código de um amigo?</b></label><div class="friend-add"><input id="friendsCode" name="code" type="text" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345"><button type="submit" class="primary">Pedir</button></div></form>
+                <ul class="friend-list" data-friends="sent" aria-label="Pedidos enviados"></ul>
+                <p>Só visita quem você aceitar. O amigo vê o nome, o nível e o que está na sua fazenda. Moedas, Armazém e e-mail não aparecem. Ele também pode colher para você o que estiver pronto, e a colheita vai para o seu Armazém.</p>
+                <div class="account-links"><button type="button" class="text-button" data-friends-action="rename">Mudar o nome da fazenda</button><button type="button" class="text-button" data-friends-action="newCode">Trocar meu código</button></div>
+              </div>
+              <p class="account-message" data-friends="message" role="alert"></p>
+            </div></details>
+            <details class="more-item" id="moreNeighbors"><summary><span class="more-icon" aria-hidden="true">🏡</span><span class="more-name"><b>Vizinhos</b><small>Visite, ajude e ganhe presente</small></span></summary><div class="more-body">
+              <p>Os vizinhos do bairro têm fazendinha própria. Visite, espante os bichos e colha para eles: ajudar rende moedas e XP, e todo dia tem um presente esperando.</p>
+              <div id="neighborsBody"></div>
+            </div></details>
+            <details class="more-item" id="moreSeason"><summary><span class="more-icon" aria-hidden="true">🍂</span><span class="more-name"><b>Estação do ano</b><small id="seasonNote"></small></span></summary><div class="more-body more-tools">
+              <p id="seasonText"></p>
+              <strong>Ver a fazenda em</strong><div class="weather-choice" role="group" aria-label="Estação do ano"><button type="button" data-season="auto" aria-pressed="true">Automática</button><button type="button" data-season="primavera" aria-pressed="false">🌸 Primavera</button><button type="button" data-season="verao" aria-pressed="false">☀️ Verão</button><button type="button" data-season="outono" aria-pressed="false">🍂 Outono</button><button type="button" data-season="inverno" aria-pressed="false">❄️ Inverno</button></div>
+              <small>Automática segue a data de verdade. Festa junina em junho, Natal em dezembro e Páscoa na semana dela enfeitam a fazenda e trazem missão da época.</small>
+            </div></details>
+            <details class="more-item"><summary><span class="more-icon" aria-hidden="true">🧑‍🌾</span><span class="more-name"><b>Personagem</b><small id="characterNote"></small></span></summary><div class="more-body">
+              <div class="character-list" data-character-list role="group" aria-label="Personagem"></div>
+              <h3>Cor da pele</h3><div class="skin-list" id="moreSkins" role="group" aria-label="Cor da pele"></div>
+              <p>Chapéus, roupas e botas ficam na Loja, na aba Roupas.</p>
+            </div></details>
+            <details class="more-item" id="moreInstall" hidden><summary><span class="more-icon" aria-hidden="true">📲</span><span class="more-name"><b>Instalar o jogo</b><small>Um ícone, como os outros aplicativos</small></span></summary><div class="more-body more-install">
+              <p>O jogo ganha um ícone caprichado e abre direto na fazenda, sem as barras do navegador. Depois da primeira visita pelo link publicado, ele também abre sem internet.</p>
+              <p data-install="generic" hidden>No Android ou no computador, abra o menu do navegador (⋮) e escolha <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.</p>
+              <p data-install="file" hidden>⚠️ Você abriu o arquivo único do computador: por ele não dá para instalar no celular. Abra o <b>link publicado</b> do jogo no celular e instale por lá; o arquivo único continua jogável aqui.</p>
+              <div data-install="iphone" hidden><ol class="install-steps"><li>Toque em <b>Compartilhar</b> <svg class="share-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="quadrado com seta para cima"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5v11h14V10h-3"/></svg>. Se não aparecer, toque antes em <b>•••</b>.</li><li>Role a lista e escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b> e abra o jogo pelo ícone.</li></ol><p data-install="farm"></p></div>
+              <button type="button" data-install="button" hidden>Instalar</button>
+            </div></details>
+            <details class="more-item" id="moreSound"><summary><span class="more-icon" aria-hidden="true">🔊</span><span class="more-name"><b>Som</b><small id="soundNote"></small></span></summary><div class="more-body more-tools">
+              <strong>Música</strong><div class="weather-choice" data-sound="music" role="group" aria-label="Música"><button type="button" data-choice="on">Ligada</button><button type="button" data-choice="off">Desligada</button></div>
+              <strong>Sons da fazenda</strong><div class="weather-choice" data-sound="effects" role="group" aria-label="Sons da fazenda"><button type="button" data-choice="on">Ligados</button><button type="button" data-choice="off">Desligados</button></div>
+              <label class="volume-row">🎵 Música <input type="range" min="0" max="100" data-volume="music" aria-label="Volume da música"></label>
+              <label class="volume-row">🔔 Sons <input type="range" min="0" max="100" data-volume="effects" aria-label="Volume dos sons"></label>
+              <label class="volume-row">🐦 Ambiente <input type="range" min="0" max="100" data-volume="ambient" aria-label="Volume do ambiente"></label>
+              <small>Plantar, colher, moedas, bichos, chuva e noite. Sem som? Veja o volume e o modo silencioso do aparelho.</small>
+              <small>Sons prontos licenciados: Kenney, BigSoundBank, OpenSFX e domínio público. Músicas de fazendinha de Kevin MacLeod (CC BY 4.0).</small>
+            </div></details>
+            <details class="more-item" id="moreWeather"><summary><span class="more-icon" aria-hidden="true">🌦️</span><span class="more-name"><b>Clima</b><small id="weatherNote"></small></span></summary><div class="more-body more-tools">
+              <strong>Hora do dia</strong><div class="weather-choice" data-weather="night" role="group" aria-label="Hora do dia"><button type="button" data-choice="auto" aria-pressed="true">Automática</button><button type="button" data-choice="off" aria-pressed="false">☀️ Dia</button><button type="button" data-choice="on" aria-pressed="false">🌙 Noite</button></div><strong>Tempo</strong><div class="weather-choice" data-weather="rain" role="group" aria-label="Tempo"><button type="button" data-choice="auto" aria-pressed="true">Automático</button><button type="button" data-choice="off" aria-pressed="false">Sem chuva</button><button type="button" data-choice="on" aria-pressed="false">🌧️ Chuva</button><button type="button" data-choice="storm" aria-pressed="false">⛈️ Tempestade</button></div><small>É só para ver: não acelera as plantas nem muda os ataques dos bichos ou os peixes do lago. As plantas crescem mais rápido com a chuva da sua cidade ou a automática.</small>
+              <strong>Tempo de verdade</strong><button id="weatherSettingBtn" type="button" aria-haspopup="dialog">📍 Clima da minha cidade</button>
+            </div></details>
+            <details class="more-item" id="devTools"><summary><span class="more-icon" aria-hidden="true">⚙️</span><span class="more-name"><b>Ferramentas de teste</b><small>Moedas, níveis, missões, bichos e lago</small></span></summary><div class="more-body more-tools">
+              <strong>Moedas e nível</strong><button id="addTestCoinsBtn" type="button"><i class="coin" aria-hidden="true"></i> Adicionar 1.000.000 de moedas</button><button id="addTestLevelsBtn" type="button">⭐ Subir 5 níveis</button><button id="testGiftBtn" type="button">🎁 Receber o próximo presente</button><strong>Missões e medalhas</strong><button id="testMissionsBtn" type="button">🎯 Cumprir as missões de hoje</button><button id="testNewMissionsBtn" type="button">🔄 Trocar as missões</button><button id="testMedalsBtn" type="button">🏅 Ganhar a próxima de cada medalha</button><strong>Obras</strong><button id="testBuildGoodsBtn" type="button">📦 Ganhar o material das obras</button><button id="testBuildBtn" type="button">⏩ Terminar a etapa em obras</button><strong>Banca de feira</strong><button id="testStallBtn" type="button">🧺 Vender 1 hora de banca agora</button><strong>Vendedor viajante</strong><button id="testTraderBtn" type="button">🧳 Chamar o vendedor agora</button><strong>Bezerros</strong><button id="testCalfBtn" type="button">🍼 Nascer ou crescer agora</button><button id="testDryBtn" type="button">🥛 Acabar o leite das vacas</button><strong>Patinhos</strong><button id="testDuckBtn" type="button">🐥 Nascer ou crescer agora</button><strong>Plantação</strong><button id="testRipeBtn" type="button">🌾 Deixar tudo pronto</button><button id="testGoldenBtn" type="button">✨ Dourar todas as plantas</button><button id="testWiltBtn" type="button">🍂 Amarelar o que está pronto</button><button id="testWitherBtn" type="button">🥀 Murchar o que está pronto</button><strong>Árvores</strong><button id="testTreeBtn" type="button">🌳 Crescer e dar frutas agora</button><strong>Depois da chuva</strong><button id="testFindsBtn" type="button">🍄 Nascer cogumelos agora</button><strong>Perigos da fazenda</strong><button data-test-danger="crow" type="button">🐦 Mandar corvos</button><button data-test-danger="mouse" type="button">🐭 Mandar ratinho</button><button data-test-danger="wolf" type="button">🐺 Mandar lobo</button><strong>Lago</strong><button id="fillLakeBtn" type="button">🎣 Encher o lago de peixes</button><strong>Diagnóstico do jogo</strong><button id="copySceneBtn" type="button">🌳 Copiar cenário</button><button id="copyDiagnosticBtn" type="button">🐞 Copiar relatório de erro</button><small>O relatório fica neste aparelho até você copiar e enviar.</small>
+            </div></details>
+            <details class="more-item" id="moreSave"><summary><span class="more-icon" aria-hidden="true">💾</span><span class="more-name"><b>Cópia da fazenda</b><small>Guardar e restaurar seu progresso</small></span></summary><div class="more-body more-tools">
+              <p>⚠️ Seu progresso fica salvo <b>só neste aparelho</b>, neste navegador. Se limpar os dados do navegador, a fazenda some. Baixe uma cópia de vez em quando e guarde onde quiser.</p>
+              <button id="sendSaveBtn" type="button" class="primary">📲 Enviar para outro aparelho</button>
+              <button id="receiveSaveBtn" type="button" class="primary">📥 Receber de outro aparelho</button>
+              <div id="transferBox" hidden>
+                <textarea id="transferCode" rows="4" aria-label="Código da fazenda" placeholder="Código da fazenda"></textarea>
+                <button id="confirmTransferBtn" type="button" class="primary">✓ Conferir e receber</button>
+                <button id="copyTransferBtn" type="button" hidden>📋 Copiar código</button>
+                <button id="linkTransferBtn" type="button" hidden>🔗 Copiar link</button>
+                <button id="shareTransferBtn" type="button" hidden>↗️ Compartilhar</button>
+                <small id="transferStatus" role="status"></small>
+              </div>
+              <button id="exportSaveBtn" type="button">⬇️ Baixar cópia da fazenda</button>
+              <button id="importSaveBtn" type="button">⬆️ Restaurar de uma cópia</button>
+              <button id="restoreBackupBtn" type="button" hidden>↩️ Voltar ao backup automático</button>
+              <input id="importSaveFile" type="file" accept=".json,.txt,application/json,text/plain" hidden>
+              <small>Sem conta e sem servidor: o código viaja com você. Receber mostra nível, moedas e plantação, pede confirmação e guarda um backup automático da fazenda atual antes de trocar. Código ou arquivo errado é recusado sem perder nada.</small>
+            </div></details>
+            <details class="more-item" id="moreReset"><summary><span class="more-icon" aria-hidden="true">🔄</span><span class="more-name"><b>Recomeçar fazenda</b><small>Apaga o progresso e começa do zero</small></span></summary><div class="more-body">
+              <p>Você perde moedas, nível, plantações, animais e itens. As árvores e os coqueiros ficam.</p><button id="resetBtn" type="button">Recomeçar do zero</button>
+            </div></details>
+            <div class="game-version"><span id="gameVersion"></span><button id="updateBtn" type="button" hidden>🔄 Atualizar o jogo</button></div>
+          </div></section>
+      </aside>
+    </section>
+    <footer class="footer">Mini Fazenda · <span id="saveNote">Seu progresso fica salvo neste dispositivo.</span></footer>
+  </main>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Navegação do jogo">
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir o menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="mobile-nav-item active" type="button" data-view="farm" aria-current="page"><span><i class="ic ic-casinha" aria-hidden="true"></i></span><small>Fazenda</small></button>
+    <button class="mobile-nav-item" type="button" data-view="orders"><span><i class="ic ic-prancheta" aria-hidden="true"></i><i class="nav-badge" id="ordersBadge" hidden></i></span><small>Pedidos</small></button>
+    <button class="mobile-nav-item" type="button" data-view="shop"><span><i class="ic ic-carrinho" aria-hidden="true"></i></span><small>MiniLoja</small></button>
+    <button class="mobile-nav-item" type="button" data-view="warehouse"><span><i class="ic ic-cesta" aria-hidden="true"></i></span><small>Depósito</small></button>
+    <button class="mobile-nav-item" type="button" data-view="help"><span><i class="ic ic-menu" aria-hidden="true"></i><i class="nav-badge" id="friendsBadge" hidden></i></span><small>Mais</small></button>
+  </nav>
+  <div class="guide" id="guide" hidden>
+    <div class="guide-card" role="group" aria-label="Primeiros passos">
+      <ol class="guide-steps"><li>Plantar</li><li>Colher</li><li>Vender</li></ol>
+      <button type="button" class="guide-skip" data-guide="skip" aria-label="Pular os primeiros passos">Pular</button>
+      <p><span data-guide="text" role="status"></span> <b data-guide="time" hidden></b></p>
+      <button type="button" class="primary" data-guide="next" hidden></button>
+    </div>
+    <i class="guide-ring" hidden></i>
+    <span class="guide-hand" aria-hidden="true" hidden><i></i></span>
+  </div>
+  <section class="opening" id="opening" aria-label="Mini Fazenda">
+    <div class="opening-art">
+      <h1 class="opening-sr">Mini Fazenda</h1>
+      <i class="opening-life life-sunflower" aria-hidden="true"></i>
+      <i class="opening-life life-character" aria-hidden="true"></i>
+      <i class="opening-life life-cow" aria-hidden="true"></i>
+      <i class="opening-life life-hen" aria-hidden="true"></i>
+      <i class="opening-cloud cloud-a" aria-hidden="true"></i>
+      <i class="opening-cloud cloud-b" aria-hidden="true"></i>
+      <i class="opening-butterfly" aria-hidden="true"><b></b></i>
+      <i class="opening-pollen pollen-a" aria-hidden="true"></i>
+      <i class="opening-pollen pollen-b" aria-hidden="true"></i>
+      <i class="opening-pollen pollen-c" aria-hidden="true"></i>
+      <div class="opening-actions" data-opening="start"><button class="opening-play" data-opening="play" type="button" disabled>Carregando…</button><button class="opening-link" data-opening="install" type="button" hidden>📲 Instalar o jogo</button></div>
+    </div>
+    <div class="opening-guide" data-opening="guide" hidden tabindex="-1" role="group" aria-labelledby="openingGuideTitle">
+      <h2 id="openingGuideTitle">Jogue em tela cheia no iPhone</h2>
+      <p>Coloque o jogo na Tela de Início, e ele abre como um aplicativo.</p>
+      <ol class="install-steps"><li>Toque em <b>Compartilhar</b> <svg class="share-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="quadrado com seta para cima"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5v11h14V10h-3"/></svg>. Se não aparecer, toque antes em <b>•••</b>.</li><li>Role a lista e escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b> e abra o jogo pelo ícone.</li></ol>
+      <p class="opening-farm" data-install="farm"></p>
+      <button type="button" data-opening="login" hidden>Entrar ou criar conta</button>
+      <button type="button" class="primary" data-opening="skip">Jogar no navegador</button>
+    </div>
+  </section>
+  <dialog class="fish-album" id="fishAlbum" aria-labelledby="fishAlbumTitle"><div class="album-head"><h2 id="fishAlbumTitle">📖 Álbum de peixes</h2><button type="button" aria-label="Fechar">✕</button></div><p></p><ul></ul></dialog>
+  <dialog class="account-dialog ask-dialog" id="askDialog" aria-labelledby="askText"><p id="askText"></p><div><button type="button" data-ask="no">Cancelar</button><button type="button" class="primary" data-ask="yes"></button></div></dialog>
+  <div class="character-choice" id="characterChoice" hidden role="dialog" aria-modal="true" aria-labelledby="characterChoiceTitle" tabindex="-1">
+    <div class="character-choice-card">
+      <h2 id="characterChoiceTitle">Quem vai cuidar da fazenda?</h2>
+      <div class="character-list" data-character-list></div>
+      <p>Você pode trocar quando quiser em Mais, Personagem.</p>
+      <button id="characterLogin" class="account-enter" type="button" data-account hidden>Entrar ou criar conta</button>
+    </div>
+  </div>
+  <dialog class="account-dialog" id="loginDialog" data-account tabindex="-1" aria-labelledby="loginTitle">
+    <h2 id="loginTitle"></h2>
+    <div id="loginIntro"><p>Com uma conta grátis, sua fazenda fica guardada e abre em qualquer celular ou computador.</p><p class="login-again"><b>Já tem conta?</b> Use o mesmo e-mail, e sua fazenda abre aqui.</p></div>
+    <button id="loginGoogle" class="google-button" type="button"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</button>
+    <p class="login-or" id="loginOr">ou</p>
+    <form id="loginEmailForm">
+      <p>Escreva seu e-mail para receber um código, sem senha.</p>
+      <input name="email" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="voce@exemplo.com" aria-label="Seu e-mail">
+      <button class="primary" type="submit">Receber código</button>
+      </form>
+    <form id="loginCodeForm" hidden>
+      <p>Enviamos um código de 6 números para <b id="loginSentTo"></b>. Se não achar, olhe no spam.</p>
+      <input class="code" name="code" type="text" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,9}" maxlength="9" placeholder="000000" aria-label="Código de 6 números">
+      <button class="primary" type="submit">Entrar</button>
+      <button id="loginBack" class="text-button" type="button">Pedir outro código ou mudar o e-mail</button>
+    </form>
+    <p class="account-message" id="loginMessage" role="alert"></p>
+    <button id="loginClose" type="button"></button>
+    <small id="loginPrivacy">Usamos seu e-mail só para você entrar. <a href="privacidade" target="_blank" rel="noopener">Privacidade</a></small>
+  </dialog>
+  <dialog class="account-dialog" id="rivalDialog" data-account aria-labelledby="rivalTitle">
+    <h2 id="rivalTitle">Com qual fazenda você quer continuar?</h2>
+    <div class="rival-farms">
+      <div><h3>Neste aparelho</h3><div class="rival-info" id="rivalDeviceInfo"></div><button id="rivalDevice" class="primary" type="button">Ficar com esta</button></div>
+      <div><h3>Na sua conta</h3><div class="rival-info" id="rivalAccountInfo"></div><button id="rivalAccount" class="primary" type="button">Ficar com esta</button></div>
+    </div>
+    <p id="rivalSpare"></p>
+    <p class="account-message" id="rivalMessage" role="alert"></p>
+    <button id="rivalLater" class="text-button" type="button">Decidir depois</button>
+  </dialog>
+  <div class="character-choice" id="weatherChoice" hidden role="dialog" aria-modal="true" aria-labelledby="weatherChoiceTitle" tabindex="-1">
+    <div class="character-choice-card weather-card">
+      <div data-weather-part="main">
+      <h2 id="weatherChoiceTitle">O tempo da sua cidade na fazenda</h2>
+      <div class="weather-now"><span data-weather-part="icon" aria-hidden="true">☀️</span><div><b data-weather-part="now"></b><small data-weather-part="source"></small></div></div>
+      <p>Se chover aí, chove aqui também, e as plantas crescem duas vezes mais rápido. Quando anoitece aí, anoitece na fazenda.</p>
+      <p class="weather-problem" data-weather-part="problem" role="alert" hidden></p>
+      <p data-weather-part="limit" hidden>Dá para trocar de cidade uma vez por dia. Amanhã você pode trocar de novo.</p>
+      <div class="weather-buttons"><button type="button" class="primary" data-weather-part="use"></button><button type="button" data-weather-part="stop" hidden>Parar de usar</button><button type="button" data-weather-part="close"></button></div>
+      <small class="weather-privacy">Só a cidade escolhida ou a região aproximada vai para os serviços de clima, e ela fica guardada apenas neste aparelho. Dados de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a>, NOAA e <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>.</small>
+      </div>
+      <form data-weather-part="picker" hidden>
+        <h2 id="weatherPickerTitle">Qual é a sua cidade?</h2>
+        <input data-weather-part="search" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="Digite o nome" aria-labelledby="weatherPickerTitle">
+        <ul class="city-results" data-weather-part="results" aria-label="Cidades encontradas" hidden></ul>
+        <p class="city-empty" data-weather-part="empty" role="status"></p>
+        <div class="weather-buttons"><button type="button" data-weather-part="locate">📍 Usar minha localização</button><button type="button" data-weather-part="back">Voltar</button></div>
+        <small class="weather-privacy">Dá para trocar de cidade uma vez por dia. Se errar, corrija em até 10 minutos.</small>
+      </form>
+    </div>
+  </div>
+  <section class="visit" id="visitView" hidden aria-labelledby="visitName">
+    <canvas id="visitCanvas" aria-label="Fazenda do amigo. Toque no terreno para andar e nos bichos para espantar e nas plantas prontas para colher para ele."></canvas><div class="rain" hidden aria-hidden="true"><i></i><i></i></div>
+    <header class="visit-bar"><button id="visitBack" type="button">← Voltar</button><div><b id="visitName"></b><small id="visitLevel"></small></div></header>
+    <p class="visit-note" id="visitNote" role="status"></p>
+  </section>
+  <div class="character-choice" id="giftDialog" data-account hidden role="dialog" aria-modal="true" aria-labelledby="giftTitle" tabindex="-1">
+    <div class="character-choice-card gift-card">
+      <div class="gift-today"><h2 id="giftTitle" data-gift="title"></h2><div class="gift-stage"><div class="gift-box" data-gift="box"></div><div class="gift-prize" data-gift="prize" hidden></div></div><p data-gift="text" role="status"></p></div>
+      <ol class="gift-days" data-gift="days" aria-label="Os sete presentes"></ol>
+      <div class="gift-buttons"><button type="button" class="primary" data-gift="main"></button><button type="button" data-gift="close" hidden>Guardar para depois</button></div>
+    </div>
+  </div>
+  <button id="levelUp" class="level-up" type="button" hidden aria-live="polite"></button>
+  <button id="goalNews" class="goal-news" type="button" hidden aria-live="polite"><span aria-hidden="true"></span><div><b></b><small></small></div><i>Ver</i></button>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    // Se o jogo não abrir por causa de um arquivo guardado com defeito, baixa tudo de novo, uma vez.
+    // O progresso fica em outro lugar (localStorage) e não é apagado.
+    addEventListener("load", () => setTimeout(async () => {
+      if (window.gameReady || !navigator.onLine || !("caches" in window)) return;
+      try {
+        if (sessionStorage.getItem("mini-fazenda-recuperou")) return;
+        sessionStorage.setItem("mini-fazenda-recuperou", "1");
+        for (const registration of await navigator.serviceWorker.getRegistrations()) await registration.unregister();
+        for (const key of await caches.keys()) if (key.startsWith("mini-fazenda-shell-")) await caches.delete(key);
+      } catch { return; }
+      location.reload();
+    }, 4000));
+  </script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
