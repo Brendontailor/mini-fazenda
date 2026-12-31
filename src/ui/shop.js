@@ -88,13 +88,13 @@ function button(action, value, label, { disabled = false, kind = "buy", aria = "
 function priceButton(state, action, value, price, aria, prefix = "") {
   return button(action, value, `${prefix}${COIN} ${price}`, { disabled: state.coins < price, aria: `${aria} por ${price} moedas` });
 }
-const lockedLabel = (group, key) => `<span class="shop-status">🔒 Nível ${requiredLevel(group, key)}</span>`;
+const lockedLabel = (group, key) => `<span class="shop-status"><i class="ic2 ic2-cadeado" aria-hidden="true"></i> Nível ${requiredLevel(group, key)}</span>`;
 /** Onde se compra o que não está à venda aqui, e quando. */
 function traderLabel(state) {
   if (!isUnlocked(state, "visitors", "trader")) return lockedLabel("visitors", "trader");
-  if (traderHere(state)) return `<span class="shop-status trader">🧳 Com o vendedor, na fazenda</span>`;
+  if (traderHere(state)) return `<span class="shop-status trader"><i class="ic ic-mala" aria-hidden="true"></i> Com o vendedor</span>`;
   const { when, from } = nextTrader(state);
-  return `<span class="shop-status trader">🧳 Vendedor: ${when}, ${from}h</span>`;
+  return `<span class="shop-status trader"><i class="ic ic-mala" aria-hidden="true"></i> Vendedor: ${when}, ${from}h</span>`;
 }
 const doneLabel = text => `<span class="shop-status done">✓ ${text}</span>`;
 const placeButton = (action, value, stock, name) =>
@@ -160,7 +160,7 @@ function itemCard(state, key) {
     const stock = state.itemStock?.[key] || 0;
     return card({
       art: `<span class="shop-rare">${item.rare ? giftPicture(key) : decorPicture(key)}</span>`, name: item.name, text: item.text, locked: !stock && !owned, owned,
-      actions: placeButton("useStoredItem", key, stock, item.name) || (owned ? doneLabel("Na fazenda") : item.rare ? `<span class="shop-status">🎁 No 7º presente</span>` : traderLabel(state))
+      actions: placeButton("useStoredItem", key, stock, item.name) || (owned ? doneLabel("Na fazenda") : item.rare ? `<span class="shop-status"><i class="ic ic-presente" aria-hidden="true"></i> No 7º presente</span>` : traderLabel(state))
     });
   }
   if (item.unique && owned) {
@@ -168,7 +168,7 @@ function itemCard(state, key) {
     if (item.gathers) return card({ art: picture(key), name: item.name, text: roomText(own), actions: roomActions(state, key, own, item.name) });
     return card({
       art: itemPicture(key), name: item.name, text: item.text,
-      actions: isBuilt(own) ? doneLabel("Na fazenda") : `<span class="shop-status">🔨 Obra: ${stagesDone(own)} de ${item.stages.length}</span>`
+      actions: isBuilt(own) ? doneLabel("Na fazenda") : `<span class="shop-status"><i class="ic2 ic2-martelo" aria-hidden="true"></i> Obra: ${stagesDone(own)} de ${item.stages.length}</span>`
     });
   }
   const stock = state.itemStock?.[key] || 0;
@@ -206,7 +206,7 @@ function houseCard(state, key, own) {
     name, locked, text: done ? text : `${text}<br>Reforma a sua casa, no mesmo lugar. A cozinha fica.`,
     actions: locked ? lockedLabel("houses", key)
       : !own ? status("Construa a casa antes")
-      : works === key ? button("openReform", key, "🔨 Ver a reforma", { kind: "use" })
+      : works === key ? button("openReform", key, `<i class="ic2 ic2-martelo" aria-hidden="true"></i> Ver a reforma`, { kind: "use" })
       : done ? (houseModel(own) === key && !works ? doneLabel("Usando") : works ? status("Já é sua") : button("useHouse", key, "Usar", { kind: "use", aria: `Usar: ${name}` }))
       : works ? status("Depois da reforma")
       : button("openReform", key, `Reformar · ${COIN} ${coins}`, { aria: `Reformar: ${name}. ${coins} moedas e ${Object.keys(needs).length} produtos` })
@@ -232,7 +232,7 @@ function roomText(store) {
 function roomActions(state, key, store, name) {
   if (!nextRoom(store)) return doneLabel("Espaço máximo");
   const ready = storageReady(state, key), total = CONFIG.storageTasks[key].length;
-  return button("openStorage", key, ready ? "🎯 Aumentar!" : `🎯 Missões ${tasksDone(state, key)}/${total}`, { kind: ready ? "buy" : "use", aria: `Ver as missões para aumentar o espaço: ${name}` });
+  return button("openStorage", key, ready ? `<i class="ic ic-alvo" aria-hidden="true"></i> Aumentar!` : `<i class="ic ic-alvo" aria-hidden="true"></i> Missões ${tasksDone(state, key)}/${total}`, { kind: ready ? "buy" : "use", aria: `Ver as missões para aumentar o espaço: ${name}` });
 }
 function coolerCard(state) {
   const { name, price } = CONFIG.equipment.cooler, cooler = state.dairyCooler;
@@ -366,5 +366,5 @@ export function renderShop(state, handlers) {
   list.setAttribute("aria-label", current.name);
   const cards = current.cards(state).join("");
   fill(list, cards);
-  root.querySelector("#shopHelp").hidden = !cards.includes("🔒");
+  root.querySelector("#shopHelp").hidden = !cards.includes("ic2-cadeado");
 }

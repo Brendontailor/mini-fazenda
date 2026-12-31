@@ -12,13 +12,13 @@ export function createNeighborsPanel({ onVisit, onGift }) {
         <span class="neighbor-face" aria-hidden="true">${neighbor.face}</span>
         <div class="neighbor-body">
           <b>${neighbor.farm}</b>
-          <small>${neighbor.name} · ⭐ nível ${neighbor.level}${helpedToday(state, neighbor.id) ? " · ✓ ajudado hoje" : ""}</small>
+          <small>${neighbor.name} · <i class="ic ic-estrela" aria-hidden="true"></i> nível ${neighbor.level}${helpedToday(state, neighbor.id) ? " · ✓ ajudado hoje" : ""}</small>
           <p class="neighbor-note">“${neighbor.note}”</p>
           <small class="neighbor-luck">${neighbor.luck}</small>
           <div class="neighbor-actions">
-            <button type="button" class="primary" data-neighbor-visit="${neighbor.id}">🏡 Visitar</button>
+            <button type="button" class="primary" data-neighbor-visit="${neighbor.id}"><i class="ic2 ic2-vizinhos" aria-hidden="true"></i> Visitar</button>
             <button type="button" data-neighbor-gift="${neighbor.id}" ${giftedToday(state, neighbor.id) ? "disabled" : ""}>
-              ${giftedToday(state, neighbor.id) ? "🎁 Presente recebido" : "🎁 Receber presente"}</button>
+              ${giftedToday(state, neighbor.id) ? `<i class="ic ic-presente" aria-hidden="true"></i> Presente recebido` : `<i class="ic ic-presente" aria-hidden="true"></i> Receber presente`}</button>
           </div>
         </div>
       </article>`).join("");

@@ -1,3 +1,23 @@
+# Correções — 30/12/2026
+
+- **Abertura recortada certo** — cenário parado atrás, personagem recortado
+  pela silhueta (transparente, sem levar pedaço de céu/grama junto), um pouco
+  menor, mexendo sozinho por cima. Vaquinha, galinha e girassol parados no
+  cenário, sem bloco andando. Desktop e celular.
+- **Sons prontos no lugar dos feitos por programa** — nível, presente, motor
+  do trator, buzina, toque, moedas, pagar, recolher, colocar e pronto agora
+  são sons prontos licenciados (Kenney CC0 e BigSoundBank CC0, créditos em
+  `assets/sons/CREDITOS.txt`). A música antiga sem uso saiu. Nenhum som
+  criado/sintetizado sobrou.
+- **Interface mais limpa** — menos texto e texto solto (explicação longa só
+  no Como jogar), pílulas viraram quadradinho de madeira/creme, contraste
+  corrigido (WCAG AA) e 48 ícones novos criados com IA na temática da
+  fazenda no lugar dos emojis (`assets/icones2.webp`), somando aos 24 já
+  aprovados.
+- **Pesca de frente para a água** — o boneco não pesca mais de costas:
+  perfil virado para o lago e vara para o lado da boia, homem e mulher,
+  nos dois lados.
+
 # Última versão — 28/12/2026
 
 Versão do Brendon da Mini Fazenda, sobre a recriação do Douglas (os dois brasileiros), com créditos a **Brendon Tailor dos

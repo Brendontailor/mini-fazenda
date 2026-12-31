@@ -93,7 +93,8 @@ function drawHat(c, hat, who, dir, cx, top, headW) {
   } else if (hat === "cap") {
     const color = who === "woman" ? "#ef7fae" : "#e23b2e";
     c.beginPath(); c.ellipse(0, 0, w * 0.52, w * 0.42, 0, Math.PI, 0); c.closePath(); fill(color);
-    if (!back) { ellipse(side ? w * 0.55 : 0, side ? 0 : w * 0.13, side ? w * 0.34 : w * 0.52, w * 0.13); fill(color); }
+    // A aba vai para onde o perfil do atlas olha: a esquerda.
+    if (!back) { ellipse(side ? -w * 0.55 : 0, side ? 0 : w * 0.13, side ? w * 0.34 : w * 0.52, w * 0.13); fill(color); }
     if (!back && !side) { ellipse(0, -w * 0.16, w * 0.13, w * 0.13); fill("#ffffff"); }
   } else if (hat === "beanie") {
     const color = who === "woman" ? "#9a6fd8" : "#2e6fd8";
@@ -198,15 +199,20 @@ export function drawAvatarSprite(c, x, y, height, { character = "man", look, hea
     // Desce, trabalha agachado e sobe no fim, sem voltar de estalo ao terminar.
     const p = Math.min(1, Math.max(0, pose.progress ?? 0.7));
     const down = Math.min(1, p * 4, (1 - p) * 4), amount = down * down * (3 - 2 * down);
-    squash = 1 - amount * 0.2; tilt = row === 1 ? amount * 0.14 : 0;
+    squash = 1 - amount * 0.2; tilt = row === 1 ? -amount * 0.14 : 0;
   }
   else if (pose.move === "wave") { const p = pose.progress ?? 0; lift = Math.abs(Math.sin(p * Math.PI * 4)) * height * 0.03; tilt = Math.sin(p * Math.PI * 6) * 0.05; }
-  else if (pose.pet || pose.rod !== undefined) tilt = row === 1 ? 0.07 : 0;
+  // Inclina para o lado que está olhando (a vara, o bicho): com o perfil
+  // espelhado para a direita, o mesmo sinal serve para os dois lados.
+  else if (pose.pet || pose.rod !== undefined) tilt = row === 1 ? -0.07 : 0;
   else squash = 1 + Math.sin(t * 2.2) * 0.008;   // respiração, sem custo
   const width = height * CELL_W / CELL_H;
   c.save();
   c.translate(x, y - lift);
-  if (dir === 3) c.scale(-1, 1);
+  // O perfil do atlas (quadros 1 e 16, homem e mulher) olha para a esquerda:
+  // para a direita é ele espelhado. Espelhar a esquerda punha o personagem
+  // de costas para onde ele olha — na pesca, de costas para a água.
+  if (dir === 1) c.scale(-1, 1);
   if (tilt) c.rotate(tilt);
   if (squash !== 1) c.scale(1, squash);
   c.drawImage(canvas, (index % COLS) * CELL_W, Math.floor(index / COLS) * CELL_H, CELL_W, CELL_H,

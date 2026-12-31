@@ -49,7 +49,7 @@ export function createStallPanel(root, { onStock, onClear, onCollect, onMove, on
   function goodsCard(state, item, key, needed, now) {
     const { name } = GOODS[key], have = Math.floor(state.inventory[key]), possible = canStock(state, item, key, now);
     return `<div class="recipe"><span class="stall-art" aria-hidden="true">${picture(key)}</span><b>${name}</b>
-      <small>${COIN} ${number(stallPrice(item, key))} cada</small><small>Tem ${have}</small>${needed[key] ? `<small class="stall-note">📋 ${needed[key]} em pedidos</small>` : ""}
+      <small>${COIN} ${number(stallPrice(item, key))} cada</small><small>Tem ${have}</small>${needed[key] ? `<small class="stall-note"><i class="ic ic-prancheta" aria-hidden="true"></i> ${needed[key]} em pedidos</small>` : ""}
       <span class="recipe-buttons"><button type="button" data-stock="${key}" aria-label="Pôr 1 à venda: ${name}"${possible < 1 ? " disabled" : ""}>Pôr</button><button type="button" data-stock="${key}" data-amount="max" aria-label="Pôr ${possible} à venda: ${name}"${possible < 2 ? " disabled" : ""}>${possible > 1 ? `+${possible}` : "Máx."}</button></span></div>`;
   }
 

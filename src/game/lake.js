@@ -303,12 +303,12 @@ export class Lake {
 
     if (catching) {
       // O peixe sai da água e vem até a mão.
-      const { key, t, size } = catching, end = { x: hand.x - 17, y: hand.y - 4 }, u = Math.min(1, t);
+      const { key, t, size } = catching, side = session.side || -1, end = { x: hand.x + 17 * side, y: hand.y - 4 }, u = Math.min(1, t);
       const ease = u * u * (3 - 2 * u), x = bobber.x + (end.x - bobber.x) * ease, y = bobber.y + (end.y - bobber.y) * ease - Math.sin(Math.PI * u) * 26;
       const swing = u < 1 ? 0 : Math.sin(time * 5) * 0.10;
       this.line(c, tip, { x, y: y - size * 0.3 }, 0, "rgba(255,255,255,.85)");
       this.splash(c, bobber.x, bobber.y, t * 1.1, 1.5);
-      this.drawFish(c, key, x, y, size, 1.25 + swing);
+      this.drawFish(c, key, x, y, size, side > 0 ? -1.25 - swing : 1.25 + swing, side > 0);
       c.restore();
       return;
     }

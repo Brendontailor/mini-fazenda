@@ -41,9 +41,9 @@ export function createWeatherPanel(local, { current, isForced, onChange }) {
     if (dialog.hidden) return;
     nameCity();
     const { icon, text } = current(), degrees = local.temperature;
-    part("icon").textContent = icon;
+    part("icon").innerHTML = /🌧|⛈/.test(icon) ? `<i class="ic2 ic2-chuva" aria-hidden="true"></i>` : icon.includes("🌙") ? `<i class="ic2 ic2-lua" aria-hidden="true"></i>` : icon.includes("☁") ? `<i class="ic2 ic2-nuvem" aria-hidden="true"></i>` : icon.includes("⛅") ? `<i class="ic2 ic2-clima" aria-hidden="true"></i>` : `<i class="ic ic-sol" aria-hidden="true"></i>`;
     part("now").textContent = Number.isFinite(degrees) ? `${text}, ${degrees}°` : text;
-    part("source").textContent = isForced() ? "Escolhido em Mais, Clima, só para ver" : local.on ? describeNews(local, city) : "Hora do seu aparelho e chuva do jogo";
+    part("source").textContent = isForced() ? "Escolhido em Mais, Clima" : local.on ? describeNews(local, city) : "Hora do aparelho";
     const locked = local.locked, resume = locked && local.canResume;
     use.textContent = busy ? "Consultando o clima…" : resume ? "Voltar à minha cidade" : local.on ? "Trocar de cidade" : "Escolher minha cidade";
     use.disabled = busy || (locked && !resume);

@@ -13,7 +13,7 @@ const TOLD_FOR = 6000;
 const ERRORS = {
   name: "Use de 2 a 20 letras, sem e-mail nem telefone.",
   "friend-code": "Não achei esse código. Confira com seu amigo.",
-  self: "Esse é o seu próprio código. 😄",
+  self: "Esse é o seu código.",
   already: "Vocês já são amigos!",
   wait: "Muitos códigos seguidos. Tente de novo daqui a uma hora.",
   full: "A lista de amigos ou de pedidos está cheia.",
@@ -58,7 +58,7 @@ export function createFriendsPanel({ notify, openLogin, visit, onHelped, onHarve
     badge.hidden = !waiting;
     badge.textContent = waiting;
     badge.setAttribute("aria-label", plural(waiting, "pedido de amizade", "pedidos de amizade"));
-    document.querySelector("#friendsNote").textContent = waiting ? `🔔 ${plural(waiting, "pedido de amizade", "pedidos de amizade")}`
+    document.querySelector("#friendsNote").textContent = waiting ? `${plural(waiting, "pedido de amizade", "pedidos de amizade")}`
       : data?.friends.length ? `Visitar ${plural(data.friends.length, "fazenda", "fazendas")}` : "Visitar outras fazendas";
     if (step !== "ready") return;
 
@@ -67,7 +67,7 @@ export function createFriendsPanel({ notify, openLogin, visit, onHelped, onHarve
       button("Aceitar", () => change("POST", "accept", { id }, `${name} agora pode visitar você!`), "primary"),
       button("Recusar", () => change("DELETE", "", { id })))));
     part("list").replaceChildren(...data.friends.map(friend => {
-      const notes = [friend.level && `⭐ Nível ${friend.level}`, friend.helped && "você já ajudou hoje", friend.helpedMe ? "ajudou você hoje 💚" : friend.visitedMe && "visitou você hoje"];
+      const notes = [friend.level && `Nível ${friend.level}`, friend.helped && "você já ajudou hoje", friend.helpedMe ? "ajudou você hoje" : friend.visitedMe && "visitou você hoje"];
       return row(friend.name, notes.filter(Boolean).join(" · "),
         button("Visitar", () => open(friend), "primary"),
         Object.assign(button("✕", async () => {
@@ -102,7 +102,7 @@ export function createFriendsPanel({ notify, openLogin, visit, onHelped, onHarve
         news.length && `${verb("espantou", "espantaram")} os bichos${visits.length ? "" : " da sua fazenda"}`,
         picked.length && `${verb("colheu", "colheram")} ${plural(picked.length, "planta", "plantas")} para você`
       ].filter(Boolean);
-      const stored = picked.length ? ` No Armazém: ${harvestList(crops)}` : " 💚";
+      const stored = picked.length ? ` No Armazém: ${harvestList(crops)}` : ` <i class="ic2 ic2-coracao" aria-hidden="true"></i>`;
       notify(`${names.length > 2 ? `${names[0]} e mais ${names.length - 1} amigos` : joined(names)} ${joined(deeds)}!${stored}`, TOLD_FOR);
     }
     if (news.length) onHelped();
@@ -146,7 +146,7 @@ export function createFriendsPanel({ notify, openLogin, visit, onHelped, onHarve
     if (busy) return;
     busy = true;
     message.textContent = "";
-    notify("Indo até lá… 🚶");
+    notify("Indo até lá…");
     const result = await cloud.friends("POST", "visit", { id: friend.id });
     busy = false;
     if (result.status === 200) visit(friend, result);
@@ -184,7 +184,7 @@ export function createFriendsPanel({ notify, openLogin, visit, onHelped, onHarve
     const friends = data.friends.length;
     if (!await change("POST", "", { code: addForm.elements.code.value })) return;
     addForm.reset();
-    notify(data.friends.length > friends ? "Vocês agora são amigos! 🤝" : "Pedido enviado! Falta seu amigo aceitar.", 2600);
+    notify(data.friends.length > friends ? "Vocês agora são amigos!" : "Pedido enviado!", 2600);
   });
   panel.addEventListener("toggle", () => { if (panel.open) refresh(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - checkedAt > EVERY) refresh(); });

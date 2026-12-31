@@ -12,13 +12,13 @@ const groupOf = key => CONFIG.crops[key] || CONFIG.products[key]?.golden ? "plan
   : fruits.has(key) ? "fruits" : cooked.has(key) ? "kitchen" : CONFIG.fishing.fish[key] ? "fish" : "animals";
 
 const GROUPS = {
-  plants: { name: "Plantas", emoji: "🌾", empty: "Nenhuma planta guardada. Colha nos canteiros." },
-  fruits: { name: "Frutas", emoji: "🍎", empty: "Nenhuma fruta guardada. Elas nascem nas árvores da Loja." },
-  animals: { name: "Animais", emoji: "🥚", empty: "Nada dos animais por aqui. Recolha leite, ovos, lã e mel na fazenda." },
-  kitchen: { name: "Cozinha", emoji: "🍞", empty: "Nada pronto por aqui. Faça receitas na fábrica, no moinho ou na cozinha da casa." },
-  fish: { name: "Peixes", emoji: "🐟", empty: "Nenhum peixe guardado. Pesque no lago." }
+  plants: { name: "Plantas", emoji: `<i class="ic2 ic2-trigo" aria-hidden="true"></i>`, empty: "Nada guardado. Colha nos canteiros." },
+  fruits: { name: "Frutas", emoji: `<i class="ic ic-arvore" aria-hidden="true"></i>`, empty: "Nada guardado. Colha nas árvores." },
+  animals: { name: "Animais", emoji: `<i class="ic2 ic2-ovo" aria-hidden="true"></i>`, empty: "Nada por aqui. Recolha dos animais." },
+  kitchen: { name: "Cozinha", emoji: `<i class="ic ic-producao" aria-hidden="true"></i>`, empty: "Nada pronto. Faça receitas." },
+  fish: { name: "Peixes", emoji: `<i class="ic2 ic2-peixe" aria-hidden="true"></i>`, empty: "Nenhum peixe. Pesque no lago." }
 };
-const TABS = { all: { name: "Tudo", emoji: "🧺" }, ...GROUPS };
+const TABS = { all: { name: "Tudo", emoji: `<i class="ic ic-cesta" aria-hidden="true"></i>` }, ...GROUPS };
 
 /** Todas as chaves na ordem da tela: cada planta seguida da dourada dela, e o leite antes dos outros produtos. */
 const ORDER = [
@@ -45,7 +45,7 @@ function card(state, key, needed) {
   const { name, emoji, sell } = GOODS[key], count = stock(state, key), total = number(count * sell);
   const art = CONFIG.products[key] ? productPicture(key) : emoji;
   return `<li class="shop-card goods-card"><span class="shop-owned">${number(count)}</span><span class="goods-art" aria-hidden="true">${art}</span><b>${name}</b>` +
-    `<small>${COIN} ${number(sell)} cada${needed[key] ? `<span class="order-note">📋 ${needed[key]} em pedidos</span>` : ""}</small>` +
+    `<small>${COIN} ${number(sell)} cada${needed[key] ? `<span class="order-note"><i class="ic ic-prancheta" aria-hidden="true"></i> ${needed[key]} em pedidos</span>` : ""}</small>` +
     `<span class="shop-actions"><button class="shop-buy" data-action="${sellAction(key)}" type="button" aria-label="Vender tudo de ${name}: ${number(count)} por ${total} moedas"><span>Vender tudo</span><span>${COIN} ${total}</span></button></span></li>`;
 }
 

@@ -1,11 +1,11 @@
 SONS DA MINI FAZENDA
 
-musica, nivel, presente
-  Compostos para o jogo e tocados com o banco de instrumentos FluidR3 GM, de Frank Wen
-  e colaboradores (licença MIT).
-
-motor, buzina
-  Feitos para o jogo por programa, sem gravações.
+nivel, presente, toque, moedas, pagar, recolher, colocar, pronto, motor, buzina
+  Sons prontos baixados em 2026-12-30 (Kenney e BigSoundBank, CC0 1.0),
+  no lugar dos antigos feitos por programa/composição. Detalhes no fim
+  deste arquivo, em "SONS PRONTOS TROCADOS EM 2026-12-30".
+  A antiga musica.mp3 (composta) saiu do jogo: não era mais usada
+  (as músicas são musica1 a musica4, abaixo).
 
 vaca
   "Cow - Moan 2 - 96kHz.wav", de Jarred Gibb, editado por Wuzzy para o OpenSFX (CC0 1.0).
@@ -20,9 +20,6 @@ Os outros
   colher: "Broken twigs #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/broken-twigs-1-s1299.html
   colher: "Broken twigs #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/broken-twigs-2-s1300.html
   colher: "Feet in leaves #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/feet-in-leaves-2-s2889.html
-  pronto: VCSL by Versilian Studios (CC0 1.0), https://github.com/sgossner/VCSL
-  colocar: VCSL by Versilian Studios (CC0 1.0), https://github.com/sgossner/VCSL
-  colocar: Big Rusty Drums by Karoryfer Samples (CC0 1.0), https://github.com/sfzinstruments/karoryfer.big-rusty-drums
   martelo: "Nail and Hammer #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/nail-and-hammer-1-s0005.html
   agua: "Water Blop #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/water-blop-1-s3427.html
   agua: "Water Blop #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/water-blop-2-s3428.html
@@ -109,11 +106,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-LICENÇA MIT DO FLUIDR3 GM
-Copyright (c) 2000-2002, 2008 Frank Wen
-Copyright (c) 2008 Toby Smithe
-O texto da licença é o mesmo do earshot, acima.
-
 SONS PRONTOS ADICIONADOS EM 2026-12-28 (passos e máquinas)
 - passo0/passo1/passo2: "footstep_grass_000/001/002", pacote Impact Sounds,
   Kenney (kenney.nl/assets/impact-sounds), CC0 1.0. Convertidos de OGG p/ MP3.
@@ -126,3 +118,39 @@ SONS PRONTOS ADICIONADOS EM 2026-12-28 (passos e máquinas)
 - forno: "Dry Grass Burning in a Fireplace", ezwa/PDSounds,
   via DailySounds (https://dailysounds.org/sounds/7331), domínio público.
   Volume e fades ajustados.
+
+SONS PRONTOS TROCADOS EM 2026-12-30 (no lugar dos feitos por programa)
+Todos CC0 1.0 (domínio público; uso pessoal e comercial livre, crédito
+não obrigatório, dado aqui mesmo assim). Convertidos/recortados para mp3
+com volume ajustado, sem mudar a natureza do som.
+- nivel: "jingles_STEEL07.ogg" (Steel jingles), pacote "Music Jingles",
+  de Kenney Vleugels (Kenney.nl), CC0 1.0.
+  https://kenney.nl/assets/music-jingles
+- presente: "jingles_PIZZI07.ogg" (Pizzicato jingles), pacote
+  "Music Jingles", de Kenney Vleugels (Kenney.nl), CC0 1.0.
+  https://kenney.nl/assets/music-jingles
+- toque: "click_001.ogg", pacote "Interface Sounds" (1.0),
+  de Kenney Vleugels (Kenney.nl), CC0 1.0.
+  https://kenney.nl/assets/interface-sounds
+- recolher: "pluck_002.ogg", pacote "Interface Sounds" (1.0),
+  de Kenney Vleugels (Kenney.nl), CC0 1.0.
+  https://kenney.nl/assets/interface-sounds
+- pronto: "confirmation_002.ogg", pacote "Interface Sounds" (1.0),
+  de Kenney Vleugels (Kenney.nl), CC0 1.0.
+  https://kenney.nl/assets/interface-sounds
+- moedas: "handleCoins.ogg", pacote "RPG Audio",
+  de Kenney Vleugels (Kenney.nl), CC0 1.0.
+  https://kenney.nl/assets/rpg-audio
+- pagar: "handleCoins2.ogg", pacote "RPG Audio",
+  de Kenney Vleugels (Kenney.nl), CC0 1.0.
+  https://kenney.nl/assets/rpg-audio
+- colocar: "impactWood_medium_000.ogg", pacote "Impact Sounds" (1.0),
+  de Kenney Vleugels (Kenney.nl), CC0 1.0.
+  https://kenney.nl/assets/impact-sounds
+- motor: "Small Tractor" (motor de trator pequeno, gravação de campo),
+  de Joseph Sardin, BigSoundBank, CC0 1.0. Trecho em loop de 4,2 s
+  recortado da gravação.
+  https://bigsoundbank.com/small-tractor-s0499.html
+- buzina: "Old car horn #3" (buzina de carro antigo),
+  de DenisChardonnet, BigSoundBank, CC0 1.0.
+  https://bigsoundbank.com/old-car-horn-3-s0256.html

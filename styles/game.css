@@ -1062,11 +1062,12 @@ input,.account-email{-webkit-user-select:text;user-select:text}
 .opening-art{position:relative;width:min(100vw,177.78dvh);aspect-ratio:16/9;container-type:inline-size;background:url("../assets/abertura.webp") center/100% 100% no-repeat;box-shadow:0 18px 60px #12301c55}
 .opening-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Vida: recortes da própria arte balançando de leve, nuvens, borboleta e pólen */
-.opening-life{position:absolute;inset:0;background:url("../assets/abertura.webp") center/100% 100% no-repeat;pointer-events:none;will-change:transform}
-.life-character{clip-path:inset(17% 61% 1% 3%);transform-origin:21% 98%;animation:life-wave 2.6s ease-in-out infinite}
-.life-cow{clip-path:inset(48% 54% 27% 30%);transform-origin:38% 72%;animation:life-bob 3.4s ease-in-out infinite}
-.life-hen{clip-path:inset(60% 50% 19% 41%);transform-origin:45% 80%;animation:life-peck 2.2s ease-in-out infinite}
-.life-sunflower{clip-path:inset(2% 59% 61% 28%);transform-origin:35% 22%;animation:life-sway 4s ease-in-out infinite}
+.opening-life{position:absolute;pointer-events:none;will-change:transform}
+/* Personagem recortado pela silhueta (transparente), menor, mexendo sozinho
+   sobre o cenário parado. Vaquinha/galinha/girassol ficam parados no cenário:
+   nada de recorte levando pedaço de céu/grama junto. */
+.life-character{left:4.2%;bottom:1.2%;width:29%;aspect-ratio:703/950;background:url("../assets/abertura-personagem.webp") center/contain no-repeat;transform-origin:50% 99%;animation:life-wave 2.6s ease-in-out infinite;filter:drop-shadow(0 .8cqw .7cqw #12301c40)}
+.life-cow,.life-hen,.life-sunflower{display:none}
 @keyframes life-wave{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-.7deg) translateY(-.45%)}}
 @keyframes life-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.5%)}}
 @keyframes life-peck{0%,100%{transform:rotate(0)}45%{transform:rotate(1.1deg) translateY(.25%)}}
@@ -1989,10 +1990,7 @@ html.wide .panel-close{width:44px;height:44px}
 }
 /* Vida: recortes da arte nova (personagem, vaquinha, galinha,
    girassol da placa), sem cortar cabeça, asa nem focinho. */
-.life-character{clip-path:polygon(3.5% 26%,7% 17%,10% 12.5%,16% 10%,26% 9.5%,35% 12.5%,40.5% 21%,40% 39%,33.5% 45%,32.5% 63%,31.5% 81%,30.5% 98.5%,11% 98.5%,13% 75%,12.5% 56%,8.5% 45%,4.5% 35%);transform-origin:21% 99%}
-.life-cow{clip-path:ellipse(5.4% 9% at 36.3% 71.5%);transform-origin:36.3% 80%}
-.life-hen{clip-path:ellipse(3.4% 8% at 42.4% 83%);transform-origin:42.4% 90.5%}
-.life-sunflower{clip-path:ellipse(5.6% 10.2% at 47.2% 47%);transform-origin:47.2% 56%}
+/* recorte limpo do personagem: ver .life-character acima */
 @keyframes life-wave{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-.45deg) translateY(-.3%)}}
 @keyframes life-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.35%)}}
 @keyframes life-peck{0%,100%{transform:rotate(0)}45%{transform:rotate(.8deg) translateY(.18%)}}
@@ -2201,7 +2199,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     background:url("../assets/abertura-celular.webp") center/cover no-repeat;
     box-shadow:none;
   }
-  .opening-life,.opening-cloud{display:none}
+  .opening-cloud{display:none}
+  .life-character{left:1dvw;bottom:29dvh;width:52dvw}
   .opening-actions{
     left:50%;top:auto;bottom:9dvh;width:74dvw;gap:14px;
     transform:translateX(-50%);margin-left:0;
@@ -2253,3 +2252,109 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #transferCode{width:100%;min-height:88px;padding:10px;border:2px solid #b98a56;border-radius:12px;background:#fffaf0;color:#4a3520;font:12px/1.45 ui-monospace,monospace;word-break:break-all;resize:vertical}
 #transferStatus{color:#66785d;font-size:12px;line-height:1.45}
 .more-tools button.primary{background:#e8833a;border-color:#c96a28;color:#fff}
+
+/* ===== Interface: ícones novos (icones2), menos pílula, contraste =====
+   Atlas 8x6 em assets/icones2.webp, mesmo traço dos 24 aprovados.
+   Quadradinho arredondado de madeira/creme no lugar da pílula;
+   barra de progresso e selo de aviso seguem redondos (função). */
+.ic2{display:inline-block;flex:none;width:1.55em;height:1.55em;vertical-align:-.42em;
+  background:url("../assets/icones2.webp") 0 0/800% 600% no-repeat}
+.ic2-instalar{background-position:0.000% 0%}
+.ic2-copiar{background-position:14.286% 0%}
+.ic2-compartilhar{background-position:28.571% 0%}
+.ic2-receber{background-position:42.857% 0%}
+.ic2-enviar{background-position:57.143% 0%}
+.ic2-backup{background-position:71.429% 0%}
+.ic2-nuvem{background-position:85.714% 0%}
+.ic2-engrenagem{background-position:100.000% 0%}
+.ic2-livro{background-position:0.000% 20%}
+.ic2-sino{background-position:14.286% 20%}
+.ic2-musica{background-position:28.571% 20%}
+.ic2-volume{background-position:42.857% 20%}
+.ic2-ambiente{background-position:57.143% 20%}
+.ic2-chuva{background-position:71.429% 20%}
+.ic2-lua{background-position:85.714% 20%}
+.ic2-clima{background-position:100.000% 20%}
+.ic2-local{background-position:0.000% 40%}
+.ic2-cadeado{background-position:14.286% 40%}
+.ic2-relogio{background-position:28.571% 40%}
+.ic2-calendario{background-position:42.857% 40%}
+.ic2-coracao{background-position:57.143% 40%}
+.ic2-medalha{background-position:71.429% 40%}
+.ic2-trofeu{background-position:85.714% 40%}
+.ic2-festa{background-position:100.000% 40%}
+.ic2-girassol{background-position:0.000% 60%}
+.ic2-fazendeiro{background-position:14.286% 60%}
+.ic2-trator{background-position:28.571% 60%}
+.ic2-lapis{background-position:42.857% 60%}
+.ic2-gota{background-position:57.143% 60%}
+.ic2-tronco{background-position:71.429% 60%}
+.ic2-terra{background-position:85.714% 60%}
+.ic2-lobo{background-position:100.000% 60%}
+.ic2-amigos{background-position:0.000% 80%}
+.ic2-vizinhos{background-position:14.286% 80%}
+.ic2-outono{background-position:28.571% 80%}
+.ic2-primavera{background-position:42.857% 80%}
+.ic2-inverno{background-position:57.143% 80%}
+.ic2-confirmar{background-position:71.429% 80%}
+.ic2-voltar{background-position:85.714% 80%}
+.ic2-atualizar{background-position:100.000% 80%}
+.ic2-baixar{background-position:0.000% 100%}
+.ic2-restaurar{background-position:14.286% 100%}
+.ic2-link{background-position:28.571% 100%}
+.ic2-alerta{background-position:42.857% 100%}
+.ic2-martelo{background-position:57.143% 100%}
+.ic2-trigo{background-position:71.429% 100%}
+.ic2-ovo{background-position:85.714% 100%}
+.ic2-peixe{background-position:100.000% 100%}
+.more-icon .ic2{width:34px;height:34px}
+.brand-icon .ic2{width:36px;height:36px}
+.farmer-avatar .ic2{width:30px;height:30px}
+.volume-row .ic2{width:27px;height:27px}
+.order-face .ic,.order-face .ic2{width:34px;height:34px}
+.shop-status .ic,.shop-status .ic2{width:20px;height:20px;vertical-align:-.3em}
+.album-button .ic2{width:26px;height:26px}
+.weather-now .ic,.weather-now .ic2{width:42px;height:42px}
+.goods-group h3 .ic,.goods-group h3 .ic2{width:30px;height:30px}
+.shop-tabs .shop-emoji .ic,.shop-tabs .shop-emoji .ic2{width:34px;height:34px}
+h3 .ic,h3 .ic2{width:1.35em;height:1.35em;vertical-align:-.35em}
+.land-confirm-icon .ic{width:56px;height:56px}
+.goal-news>span .ic,.goal-news>span .ic2{width:38px;height:38px}
+.order-horse{font-size:.82em;font-weight:900;color:#6e4f22}
+/* Clima no botão lateral: desenho do jogo, não emoji (o JS só troca o rótulo) */
+#weatherBtn{font-size:0;color:transparent}
+#weatherBtn[aria-label*="nublad"]{background:url("../assets/icones2.webp") calc(50% - 240px) calc(50% - 48px)/256px 192px no-repeat,radial-gradient(circle at 35% 28%,#fffdf4,var(--cream-2))}
+#weatherBtn[aria-label*="Noite"]{background:url("../assets/icones2.webp") calc(50% - 208px) calc(50% - 48px)/256px 192px no-repeat,radial-gradient(circle at 35% 28%,#fffdf4,var(--cream-2))}
+#weatherBtn[aria-label*="chuva"],#weatherBtn[aria-label*="Chovendo"],#weatherBtn[aria-label*="tempestade"],#weatherBtn[aria-label*="Tempestade"]{background:url("../assets/icones2.webp") calc(50% - 176px) calc(50% - 48px)/256px 192px no-repeat,radial-gradient(circle at 35% 28%,#fffdf4,var(--cream-2))}
+/* Menos pílula: raio 10-14px, toque de 44px ou mais */
+.stat,.hint,.toast{border-radius:13px}
+.zoom-controls button{border-radius:14px;min-width:44px;min-height:44px}
+.mobile-nav{border-radius:16px}
+.mobile-nav-item,.mobile-nav-item span{border-radius:12px}
+.panel-title>span,.more-icon,.farmer-avatar,.brand-icon,.order-face,.story-face{border-radius:13px}
+.panel-close{border-radius:12px!important;min-width:44px;min-height:44px}
+.panel-close::before{border-radius:9px}
+.shop-buy,button.primary,.mode-bar button,.factory-panel button,.seed-picker-close,
+.plot-actions button,.fence-actions button,.pond-actions button,.goal-tabs button,
+.shop-tabs button,.weather-choice button,.neighbor-actions button,.story-balloon button,
+.visit-bar button,.album-button,.opening-link{border-radius:12px;min-height:44px}
+.shop-card,.goods-card,.order-card,.medal-card,.more-item,.seed-pick,.album-card,
+.neighbor-card,.story-balloon{border-radius:14px}
+.panel-card,.character-choice-card,.land-confirm-card,.opening-guide,.account-dialog,
+.fish-album,.mode-bar,.seed-picker,.factory-panel,.fishing-panel,.plot-actions,
+.pond-actions,.fence-actions,.visit-bar div,.visit-note,.goal-news,.level-up{border-radius:16px}
+.order-want,.shop-status,.order-tag{border-radius:9px}
+.shop-actions>*{min-height:44px}
+/* Contraste: texto pequeno legível (AA) sobre creme, madeira e laranja */
+.shop-card small,.order-card small,.medal-card small,.goods-card small,.stat small,
+.xp-label,.neighbor-body small,.story-body small,.more-name small{color:#6e4f22}
+.panel-title{background:linear-gradient(#8a5a2b,#7d5226)}
+.panel-title p{color:#fff7e0}
+.shop-buy,.shop-tabs button[aria-pressed="true"],.goal-tabs button[aria-pressed="true"]{
+  color:#3d2405;text-shadow:none}
+.shop-buy:disabled{color:#6b5836}
+button.primary,.mode-bar button.primary,.factory-panel button.primary,.guide-card .primary,
+.sow-plan button.primary,.more-tools button.primary{
+  background:linear-gradient(#4c9429,#3f7d22)!important;border-color:#2f5a18!important}
+.footer,#transferStatus,.weather-now small,.weather-privacy,.goal-note,.shop-help{color:#44573c}
+.text-button{color:#6e4f22}

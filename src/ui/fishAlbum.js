@@ -10,7 +10,7 @@ const starsText = stars => stars === 1 ? "1 estrela" : `${stars} estrelas`;
 
 function fishCard(state, key) {
   const { name, sell } = CONFIG.products[key], { kilos: [from, to] } = CONFIG.fishing.fish[key];
-  const habit = isUnlocked(state, "products", key) ? fishHabit(key) : `🔒 nível ${requiredLevel("products", key)}`;
+  const habit = isUnlocked(state, "products", key) ? fishHabit(key) : `<i class="ic2 ic2-cadeado" aria-hidden="true"></i> nível ${requiredLevel("products", key)}`;
   if (!knowsFish(state, key)) {
     return `<li class="album-card unknown"><div class="album-water">${productPicture(key)}</div><b>${name}</b><small>${habit}</small><p>Ainda não pescado</p></li>`;
   }

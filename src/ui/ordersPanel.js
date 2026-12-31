@@ -12,7 +12,7 @@ function orderCard(state, slot, order) {
   const daily = slot === "daily";
   if (!order?.wants) {
     return daily
-      ? `<div class="order-card daily waiting"><span class="order-face" aria-hidden="true">⭐</span>Pedido especial entregue! Amanhã tem outro.</div>`
+      ? `<div class="order-card daily waiting"><span class="order-face" aria-hidden="true"><i class="ic ic-estrela" aria-hidden="true"></i></span>Pedido especial entregue! Amanhã tem outro.</div>`
       : `<div class="order-card waiting"><span class="order-face" aria-hidden="true">⏳</span>Próximo pedido em ${formatTime((order.nextAt - Date.now()) / 1000)}</div>`;
   }
   const { name, emoji, text } = CONFIG.neighbors[order.who];
@@ -22,7 +22,7 @@ function orderCard(state, slot, order) {
   return `<div class="order-card ${daily ? "daily" : ""} ${ready ? "ready" : ""}">
     <div class="order-head"><span class="order-face" aria-hidden="true">${emoji}</span><div><b>${name}${daily ? `<span class="order-tag">Especial do dia</span>` : ""}</b><small>${text}</small></div>${daily ? "" : `<button type="button" class="order-dismiss" data-dismiss="${slot}" aria-label="Dispensar o pedido de ${name}">✕</button>`}</div>
     <div class="order-wants">${wants}</div>
-    <div class="order-foot"><span class="order-pay">${COIN} ${pay}${pay > order.coins ? ` <span role="img" aria-label="com o cavalo">🐴</span>` : ""} · ⭐ ${order.xp} XP</span><button type="button" class="primary" data-deliver="${slot}" ${ready ? "" : "disabled"}>Entregar</button></div>
+    <div class="order-foot"><span class="order-pay">${COIN} ${pay}${pay > order.coins ? ` <span class="order-horse">cavalo +20%</span>` : ""} · <i class="ic ic-estrela" aria-hidden="true"></i> ${order.xp} XP</span><button type="button" class="primary" data-deliver="${slot}" ${ready ? "" : "disabled"}>Entregar</button></div>
   </div>`;
 }
 
@@ -53,7 +53,7 @@ export function createOrdersPanel(state, { deliver, dismiss }) {
   function celebrate(from, to) {
     const names = [];
     for (let level = from + 1; level <= to; level++) if (unlockNames(level)) names.push(unlockNames(level));
-    levelUp.innerHTML = `<strong>🎉 Nível ${to}!</strong>${names.length ? `Você liberou: ${names.join(", ")}.` : "Sua fazenda está crescendo!"}<em>+${(to - from) * LEVEL_COINS} ${COIN} de presente</em>`;
+    levelUp.innerHTML = `<strong><i class="ic2 ic2-festa" aria-hidden="true"></i> Nível ${to}!</strong>${names.length ? `Você liberou: ${names.join(", ")}.` : "Sua fazenda está crescendo!"}<em>+${(to - from) * LEVEL_COINS} ${COIN} de presente</em>`;
     levelUp.hidden = false;
     clearTimeout(hideTimer);
     hideTimer = setTimeout(hideLevelUp, 6000);
@@ -66,7 +66,7 @@ export function createOrdersPanel(state, { deliver, dismiss }) {
       badge.hidden = !ready;
       badge.textContent = ready || "";
       const upcoming = unlockLevels.find(level => level > state.level);
-      setHtml(next, `<b>⭐ Nível ${state.level} · faltam ${xpToNext(state.level) - state.xp} XP para o ${state.level + 1}</b>${upcoming ? `O nível ${upcoming} libera: ${unlockNames(upcoming)}.` : "Você já liberou tudo!"}`);
+      setHtml(next, `<b><i class="ic ic-estrela" aria-hidden="true"></i> Nível ${state.level} · faltam ${xpToNext(state.level) - state.xp} XP para o ${state.level + 1}</b>${upcoming ? `O nível ${upcoming} libera: ${unlockNames(upcoming)}.` : "Você já liberou tudo!"}`);
       setHtml(levels, unlockLevels.map(level => `<li class="${level <= state.level ? "done" : ""}"><b>Nível ${level}</b><span>${unlockNames(level)}${level <= state.level ? " ✓" : ""}</span></li>`).join(""));
       if (state.level > shownLevel) celebrate(shownLevel, state.level);
       shownLevel = state.level;

@@ -126,18 +126,20 @@ export class FishingSession {
   splash(size = 1) { if (this.bobber) this.splashes = [...this.splashes.slice(-4), { x: this.bobber.x, y: this.bobber.y, at: this.clock, size }]; }
   lose(why) { this.lostBy = why; this.splash(1.1); this.fishAt = null; this.go("lost"); }
 
-  /** Ponta da vara: aponta para o lado, recua no arremesso e verga com o peixe. */
+  /** Ponta da vara: aponta para o lado da água, recua no arremesso e verga com o peixe. */
   rodTip(hand) {
     this.lastHand = hand;
-    let x = -46, y = -50;
+    // Lado da água em relação à mão: -1 à esquerda (o píer de sempre), 1 à direita.
+    const side = this.side = Math.sign(this.cast.x - hand.x) || -1;
+    let x = 46 * side, y = -50;
     if (this.phase === "cast") {
       const t = Math.min(1, this.age / 0.4), swing = t < 0.45 ? -t / 0.45 : -1 + (t - 0.45) / 0.55;
-      x += -swing * 74; y += swing * 14;
-    } else if (this.phase === "bite") { x -= 5; y += 13 + Math.sin(this.clock * 34) * 2.5; }
+      x += swing * 74 * side; y += swing * 14;
+    } else if (this.phase === "bite") { x += 5 * side; y += 13 + Math.sin(this.clock * 34) * 2.5; }
     else if (this.phase === "reel") {
       const pull = this.tension;
-      x += this.holding ? 9 : 0; y += 5 + pull * 24 + (this.burst ? Math.sin(this.clock * 40) * 2.2 : 0);
-    } else if (this.phase === "caught") { x += 13; y -= 4; }
+      x += this.holding ? -9 * side : 0; y += 5 + pull * 24 + (this.burst ? Math.sin(this.clock * 40) * 2.2 : 0);
+    } else if (this.phase === "caught") { x += -13 * side; y -= 4; }
     return { x: hand.x + x, y: hand.y + y };
   }
 
@@ -145,7 +147,8 @@ export class FishingSession {
     this.clock += seconds;
     const { target } = this, sway = Math.sin(this.clock * 2.1);
     if (this.phase === "cast") {
-      const t = Math.max(0, (this.age - 0.32) / (CAST_SECONDS - 0.32)), from = this.lastHand ? { x: this.lastHand.x - 40, y: this.lastHand.y - 45 } : { x: target.x + 50, y: target.y - 40 };
+      const side = this.side || -1;
+      const t = Math.max(0, (this.age - 0.32) / (CAST_SECONDS - 0.32)), from = this.lastHand ? { x: this.lastHand.x + 40 * side, y: this.lastHand.y - 45 } : { x: target.x - 50 * side, y: target.y - 40 };
       if (!t) return;
       this.bobber = { x: from.x + (target.x - from.x) * t, y: target.y, z: (target.y - from.y) * (1 - t) + Math.sin(Math.PI * t) * 20, tilt: (1 - t) * -1.2 };
       if (this.age < CAST_SECONDS) return;
@@ -166,7 +169,7 @@ export class FishingSession {
       if (left <= 0) { this.splash(0.9); this.go("bite"); }
     } else if (this.phase === "bite") {
       this.bobber = { ...target, z: -5 + Math.sin(this.clock * 30) * 0.8, tilt: 0.3 };
-      this.fishAt = { x: target.x - 5, y: target.y + 4, angle: 0, size: this.shadowSize };
+      this.fishAt = { x: target.x + 5 * (this.side || -1), y: target.y + 4, angle: 0, size: this.shadowSize };
       if (this.age > bite) this.lose("late");
     } else if (this.phase === "reel") this.reel(seconds);
     else if (this.phase === "caught") this.catching.t = this.age / 0.8;
@@ -196,9 +199,10 @@ export class FishingSession {
     this.tension = Math.max(0, this.tension);
     // A boia vem para o píer enquanto a linha é recolhida.
     const near = Math.max(0, (this.progress - START) / (1 - START)), fight = Math.sin(this.clock * (this.burst ? 9 : 4)) * (2 + strength * 5) * (this.burst ? 1.5 : 0.7);
-    const x = this.target.x + near * 40, y = this.target.y + near * 7 + fight * 0.5;
+    const side = this.side || -1;
+    const x = this.target.x - near * 40 * side, y = this.target.y + near * 7 + fight * 0.5;
     this.bobber = { x: x + fight, y, z: this.holding ? -1 : -3.4, tilt: fight * 0.05 };
-    this.fishAt = { x: x + fight - 7, y: y + 4, angle: Math.PI + fight * 0.05, size: this.shadowSize };
+    this.fishAt = { x: x + fight + 7 * side, y: y + 4, angle: Math.PI + fight * 0.05, size: this.shadowSize };
     if (this.clock - (this.splashes.at(-1)?.at ?? 0) > (this.burst ? 0.28 : 0.75)) this.splash(this.burst ? 1.1 : 0.6);
     if (this.tension >= 1) this.lose("snapped");
     else if (this.progress <= 0) this.lose("escaped");

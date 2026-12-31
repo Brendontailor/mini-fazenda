@@ -18,8 +18,8 @@ const HASTE = 0.4; // passo de quem tem mais de uma coisa para fazer
 const GUESTS_TASK = "guests"; // na fila, o lugar dos canteiros é também o dos bichos
 /** Quem aparece na visita: corvos de dia, um ratinho de noite. */
 const GUESTS = {
-  crow: { coming: name => `Corvos na fazenda! Toque neles para ajudar ${name}. 🐦`, gone: "Xô, corvos! 👏", done: "Corvos espantados!" },
-  mouse: { coming: name => `Um ratinho na fazenda! Toque nele para ajudar ${name}. 🐭`, gone: "Xô, ratinho! 👏", done: "Ratinho espantado!" }
+  crow: { coming: name => `Corvos! Toque neles para ajudar ${name}.`, gone: "Xô, corvos!", done: "Corvos espantados!" },
+  mouse: { coming: name => `Ratinho! Toque nele para ajudar ${name}.`, gone: "Xô, ratinho!", done: "Ratinho espantado!" }
 };
 const wait = time => new Promise(done => setTimeout(done, time));
 const plants = count => `${count} ${count === 1 ? "planta" : "plantas"}`;
@@ -61,8 +61,8 @@ export function createVisitView({ notify, onClose }) {
       }
     };
     renderer.onGroundTap = stopWork;
-    renderer.onDogTap = () => { renderer.dog.pet(); notify("Au au! 🐶"); };
-    renderer.onCatTap = () => { renderer.cat.pet(); notify("Miau! 🐱"); };
+    renderer.onDogTap = () => { renderer.dog.pet(); notify("Au au!"); };
+    renderer.onCatTap = () => { renderer.cat.pet(); notify("Miau!"); };
     renderer.onThreatTap = () => addTask(GUESTS_TASK);
     renderer.onDanger = (name, { by }) => { if (name === "scared" && by === "player") help(); };
     window.addEventListener("farm:player-moved", ({ detail }) => {
@@ -243,7 +243,7 @@ export function createVisitView({ notify, onClose }) {
         task: null, tasks: [], basket: [], picked: 0, rewarded: 0
       };
       $("#visitName").textContent = name;
-      $("#visitLevel").textContent = `⭐ Nível ${state.level}`;
+      $("#visitLevel").innerHTML = `<i class="ic ic-estrela" aria-hidden="true"></i> Nível ${state.level}`;
       say(helped ? "Você já ajudou aqui hoje. Aproveite o passeio!" : "Um passeio pela fazenda. Olhe à vontade!");
       view.hidden = false;
       behind.forEach(element => { element.inert = true; });

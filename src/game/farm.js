@@ -3662,9 +3662,17 @@ export class FarmRenderer {
       this.greetingStarted=null;
     }
     if(this.fishing){
-      // De lado, para a vara e a linha aparecerem inteiras; com o peixe na mão, mostra para quem joga.
-      const {phase,tension}=this.fishing;
-      this.playerHeading=phase==="caught"?-Math.PI/5:-Math.PI*.42;
+      // De lado, olhando para a água onde a boia cai, para a vara e a linha
+      // aparecerem inteiras; com o peixe na mão, mostra para quem joga.
+      // O lado sai da posição de verdade: à direita do ponto de pesca olha
+      // para a esquerda, à esquerda olha para a direita, e com a boia bem
+      // acima ou abaixo fica de frente. Nunca de costas para a água.
+      const {phase,tension}=this.fishing,{left,top}=this.gridSize();
+      const p=this.tileGround(this.state.player.col+left,this.state.player.row+top),lake=this.lakeCenter();
+      const dx=CAST.x-(p.x-lake.x)/this.scale;
+      this.rodSide=Math.sign(dx)||-1;
+      this.playerHeading=phase==="caught"?this.rodSide*Math.PI/5
+        :Math.abs(dx)<18?0:this.rodSide*Math.PI*.42;
       return {move:"idle",rod:phase==="reel"?.35+tension*.65:phase==="caught"?.8:.2};
     }
     // Depois de um instante parado, volta a olhar para quem está jogando.
@@ -3692,13 +3700,15 @@ export class FarmRenderer {
     // A direção desenhada vira aos poucos atrás da de verdade: curva e volta para a tela sem estalo.
     const now=performance.now(), seconds=Math.min(0.05,Math.max(0,(now-(this.headingAt??now))/1000));
     this.headingAt=now;
-    if(this.still||this.shownHeading===undefined)this.shownHeading=this.playerHeading;
+    // Pescando, vira direto para a água: a virada aos poucos passava pelo
+    // quadro de costas quando ele chegava olhando para o fundo da fazenda.
+    if(this.still||this.shownHeading===undefined||pose.rod!==undefined)this.shownHeading=this.playerHeading;
     else{
       const turn=Math.atan2(Math.sin(this.playerHeading-this.shownHeading),Math.cos(this.playerHeading-this.shownHeading));
       this.shownHeading+=turn*(1-Math.exp(-11*seconds));
     }
     drawAvatarSprite(c,0,-2*s,88*s,{character:this.character||"man",look:this.look,heading:this.shownHeading,pose,time:now});
-    if(pose.rod!==undefined)this.placeRodHand(x-15*s,y-40*s);
+    if(pose.rod!==undefined)this.placeRodHand(x+(this.rodSide||-1)*15*s,y-40*s);
     c.restore();
   }
 

@@ -107,7 +107,7 @@ export function createAccountPanel({ getState, notify }) {
     if (!await submit(codeForm, () => cloud.login(email, codeForm.elements.code.value))) return;
     setPending(null);
     login.close();
-    if (cloud.view.sync === "saved") notify("Pronto! Sua fazenda está na sua conta. ☁️");
+    if (cloud.view.sync === "saved") notify("Pronto! Fazenda guardada na conta.");
   });
   // Ida ao Google e volta: a página toda muda, porque o iPhone bloqueia janelas separadas no jogo instalado.
   $("#loginGoogle").addEventListener("click", () => { setPending(null); location.assign("./api/google"); });
@@ -120,8 +120,8 @@ export function createAccountPanel({ getState, notify }) {
   });
 
   /* Duas fazendas diferentes. */
-  const describe = (state, when) => `<b>⭐ Nível ${Number(state.level) || 1}</b><span>${COIN} ${Number(state.coins) || 0} moedas</span>` +
-    `<span>🟫 ${count(state.plots, "canteiro", "canteiros")}</span><span>🐮 ${count(state.animals, "animal", "animais")}</span><small>${when}</small>`;
+  const describe = (state, when) => `<b><i class="ic ic-estrela" aria-hidden="true"></i> Nível ${Number(state.level) || 1}</b><span>${COIN} ${Number(state.coins) || 0} moedas</span>` +
+    `<span><i class="ic2 ic2-terra" aria-hidden="true"></i> ${count(state.plots, "canteiro", "canteiros")}</span><span><i class="ic ic-vaquinha" aria-hidden="true"></i> ${count(state.animals, "animal", "animais")}</span><small>${when}</small>`;
   async function choose(keep) {
     const buttons = rival.querySelectorAll("button");
     buttons.forEach(button => { button.disabled = true; });
@@ -139,14 +139,14 @@ export function createAccountPanel({ getState, notify }) {
   const button = (action, label, style = "") => `<button type="button" class="${style}" data-account-action="${action}">${label}</button>`;
   function status({ sync, savedAt }) {
     if (sync === "saving") return "Guardando sua fazenda…";
-    if (sync === "saved") return `✅ Fazenda guardada${savedAt ? ` ${formatDate(savedAt)}` : ""}`;
+    if (sync === "saved") return `<i class="ic2 ic2-confirmar" aria-hidden="true"></i> Fazenda guardada${savedAt ? ` ${formatDate(savedAt)}` : ""}`;
     if (sync === "expired") return "Entre de novo para continuar guardando sua fazenda.";
     if (sync === "conflict") return "Há duas fazendas diferentes. Escolha com qual continuar.";
     if (sync === "update") return "Sua fazenda foi aberta em uma versão mais nova do jogo. Atualize para continuar.";
     return "Sem conexão com a conta. Seu progresso está salvo neste aparelho e vai para a conta depois.";
   }
   /** Resumo que aparece com a parte fechada. */
-  const NOTES = { saving: "Guardando sua fazenda…", saved: "Fazenda guardada", expired: "⚠️ Entre de novo", conflict: "⚠️ Escolha uma fazenda", update: "⚠️ Atualize o jogo", offline: "Sem conexão agora" };
+  const NOTES = { saving: "Guardando sua fazenda…", saved: "Fazenda guardada", expired: "Entre de novo", conflict: "Escolha uma fazenda", update: "Atualize o jogo", offline: "Sem conexão agora" };
   let drawn = "";
   function update(view) {
     const { phase, sync, spare } = view, signedIn = phase === "in";
@@ -192,7 +192,7 @@ export function createAccountPanel({ getState, notify }) {
       await opened;
       entered = true;
       update(cloud.view);
-      if (back === "entrou" && cloud.view.sync === "saved") notify("Pronto! Sua fazenda está na sua conta. ☁️");
+      if (back === "entrou" && cloud.view.sync === "saved") notify("Pronto! Fazenda guardada na conta.");
       if (back === "google-erro" && cloud.view.phase !== "off") {
         openLogin();
         message.textContent = cloud.view.methods.code ? "Não deu para entrar com o Google. Tente de novo ou use o código por e-mail." : "Não deu para entrar com o Google. Tente de novo.";

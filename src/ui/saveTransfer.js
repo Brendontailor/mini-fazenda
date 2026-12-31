@@ -98,7 +98,7 @@ export function createSaveTransfer({ getState, ask, notify }) {
   async function receive(found) {
     if (!found) {
       notify("Não dá: esse código/arquivo não é uma fazenda da Mini Fazenda. A sua continua como está.", 3600);
-      status.textContent = "❌ Código recusado. Nada foi apagado.";
+      status.textContent = "Código recusado. Nada foi apagado.";
       return;
     }
     if (!await ask(`Receber a ${summary(found)}? Ela troca a fazenda atual neste aparelho. Guardo um backup automático da atual antes.`, "Receber")) return;
@@ -119,8 +119,8 @@ export function createSaveTransfer({ getState, ask, notify }) {
     $("#shareTransferBtn").hidden = !navigator.share;
     $("#linkTransferBtn").hidden = !fitsLink || location.protocol === "file:";
     status.textContent = fitsLink
-      ? "📲 Copie o código ou o link e cole em “Receber” no outro aparelho."
-      : "📦 A fazenda ficou grande demais para QR/link: use Compartilhar, copie o código ou baixe a cópia em arquivo.";
+      ? "Copie o código ou link e cole em “Receber” no outro aparelho."
+      : "Fazenda grande para QR/link: compartilhe, copie ou baixe o arquivo.";
     code.select();
   });
 
@@ -138,12 +138,12 @@ export function createSaveTransfer({ getState, ask, notify }) {
 
   $("#confirmTransferBtn").addEventListener("click", async () => receive(await readTransfer(code.value)));
   $("#copyTransferBtn").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(lastCode); notify("Código copiado! Cole no outro aparelho. 📲", 3200); }
+    try { await navigator.clipboard.writeText(lastCode); notify("Código copiado!", 3200); }
     catch { code.select(); status.textContent = "Selecione o código e copie manualmente."; }
   });
   $("#linkTransferBtn").addEventListener("click", async () => {
     const link = `${location.origin}${location.pathname}#fazenda=${encodeURIComponent(lastCode)}`;
-    try { await navigator.clipboard.writeText(link); notify("Link copiado! Abra no outro aparelho. 🔗", 3200); }
+    try { await navigator.clipboard.writeText(link); notify("Link copiado!", 3200); }
     catch { status.textContent = link; }
   });
   $("#shareTransferBtn").addEventListener("click", async () => {
@@ -162,7 +162,7 @@ export function createSaveTransfer({ getState, ask, notify }) {
     link.download = `mini-fazenda-copia-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 4000);
-    notify("Cópia da fazenda baixada! Guarde o arquivo onde quiser. 💾", 3200);
+    notify("Cópia baixada!", 3200);
   });
 
   const fileInput = $("#importSaveFile");

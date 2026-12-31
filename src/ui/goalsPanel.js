@@ -13,9 +13,9 @@ import { picture } from "./shop.js";
 
 const NEWS_TIME = 5500;
 const TITLES = {
-  orders: ["📋", "Pedidos dos vizinhos", "Pagam mais que a venda no Armazém"],
-  missions: ["🎯", "Missões do dia", "Três por dia, com prêmio em cada uma"],
-  medals: ["🏅", "Medalhas", "Os grandes feitos da sua fazenda"]
+  orders: [`<i class="ic ic-prancheta" aria-hidden="true"></i>`, "Pedidos", "Pagam mais que o Armazém"],
+  missions: [`<i class="ic ic-alvo" aria-hidden="true"></i>`, "Missões do dia", "Três por dia"],
+  medals: [`<i class="ic2 ic2-medalha" aria-hidden="true"></i>`, "Medalhas", "Grandes feitos da fazenda"]
 };
 const number = value => value.toLocaleString("pt-BR");
 const amountOf = ({ name, plural }, amount) => `${amount} ${amount === 1 ? name.toLowerCase() : plural}`;
@@ -24,17 +24,17 @@ const amountOf = ({ name, plural }, amount) => `${amount} ${amount === 1 ? name.
 function describe({ kind, key, goal }) {
   const crop = CONFIG.crops[key], product = CONFIG.products[key];
   switch (kind) {
-    case "harvest": return { text: `Colha ${crop ? amountOf(crop, goal) : `${goal} plantas`}`, art: crop ? crop.emoji : "🌾", where: "Nos seus canteiros" };
-    case "plant": return { text: `Plante ${goal} sementes`, art: "🌱", where: "A que você quiser" };
-    case "fish": return { text: product ? `Pesque ${amountOf(product, goal)}` : `Pesque ${goal} peixes`, art: product ? productPicture(key) : "🎣", where: product ? "No lago" : "No lago, de qualquer tipo" };
-    case "milk": return { text: `Recolha ${goal} leites`, art: "🥛", where: "Das suas vacas" };
+    case "harvest": return { text: `Colha ${crop ? amountOf(crop, goal) : `${goal} plantas`}`, art: crop ? crop.emoji : `<i class="ic2 ic2-trigo" aria-hidden="true"></i>`, where: "Nos seus canteiros" };
+    case "plant": return { text: `Plante ${goal} sementes`, art: `<i class="ic ic-muda" aria-hidden="true"></i>`, where: "A que você quiser" };
+    case "fish": return { text: product ? `Pesque ${amountOf(product, goal)}` : `Pesque ${goal} peixes`, art: product ? productPicture(key) : `<i class="ic ic-pesca" aria-hidden="true"></i>`, where: product ? "No lago" : "No lago, de qualquer tipo" };
+    case "milk": return { text: `Recolha ${goal} leites`, art: `<i class="ic ic-producao" aria-hidden="true"></i>`, where: "Das suas vacas" };
     case "collect": return { text: `${product.fruit === undefined ? "Recolha" : "Colha"} ${amountOf(product, goal)}`, art: productPicture(key), where: product.fruit === undefined ? "Na sua fazenda" : "Nas suas árvores" };
     case "make": {
       const { at } = Object.values(CONFIG.recipes).find(({ makes }) => makes === key);
       return { text: `Faça ${amountOf(product, goal)}`, art: productPicture(key), where: { house: "Na cozinha da casa", mill: "No moinho" }[at] || "Na fábrica" };
     }
-    case "order": return { text: `Entregue ${goal} pedidos`, art: "📋", where: "Aos vizinhos" };
-    case "special": return { text: "Entregue o pedido especial", art: "⭐", where: "O do dia, em Pedidos" };
+    case "order": return { text: `Entregue ${goal} pedidos`, art: `<i class="ic ic-prancheta" aria-hidden="true"></i>`, where: "Aos vizinhos" };
+    case "special": return { text: "Entregue o pedido especial", art: `<i class="ic ic-estrela" aria-hidden="true"></i>`, where: "O do dia, em Pedidos" };
     default: return { text: `Ganhe ${number(goal)} moedas vendendo${key ? ` ${(key === "milk" ? "leite" : product.plural)}` : ""}`, art: COIN, where: "No Armazém ou na banca" };
   }
 }
@@ -42,7 +42,7 @@ const medalText = (id, goal) => {
   const { one, text } = CONFIG.medals[id];
   return goal === 1 && one ? one : text.replace("#", number(goal));
 };
-const pay = ({ coins, xp }) => `${COIN} ${number(coins)} · ⭐ ${xp} XP`;
+const pay = ({ coins, xp }) => `${COIN} ${number(coins)} · <i class="ic ic-estrela" aria-hidden="true"></i> ${xp} XP`;
 const bar = (count, goal, label) => `<div class="goal-bar" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(count, goal)}"><i style="width:${Math.min(100, count / goal * 100)}%"></i></div>`;
 
 function missionCard(mission, slot) {
@@ -56,7 +56,7 @@ function missionCard(mission, slot) {
 function bonusCard(state) {
   const done = missionsDone(state), goal = state.missions.list.length, ready = bonusReady(state), paid = state.missions.bonusPaid;
   return `<div class="order-card daily ${paid ? "paid" : ""}">
-    <div class="order-head"><span class="order-face" aria-hidden="true">🎁</span><div><b>Cumpra as três</b><small>Um prêmio a mais, em dobro</small></div><span class="goal-count">${done}/${goal}</span></div>
+    <div class="order-head"><span class="order-face" aria-hidden="true"><i class="ic ic-presente" aria-hidden="true"></i></span><div><b>Cumpra as três</b><small>Prêmio em dobro</small></div><span class="goal-count">${done}/${goal}</span></div>
     ${bar(done, goal, "Cumpra as três missões")}
     <div class="order-foot"><span class="order-pay">${pay(bonusPrize(state))}</span>${paid ? `<span class="goal-paid">✓ Recebido</span>` : `<button type="button" class="primary" data-mission="bonus" ${ready ? "" : "disabled"}>Receber</button>`}</div>
   </div>`;
@@ -115,7 +115,7 @@ export function createGoalsPanel({ onOpen, onMission, onMedal, onGrow, onNews })
   function show(next) {
     tab = next;
     const [icon, title, text] = TITLES[tab], head = panel.querySelector(".panel-title");
-    head.querySelector("span").textContent = icon;
+    head.querySelector("span").innerHTML = icon;
     head.querySelector("h2").textContent = title;
     head.querySelector("p").textContent = text;
     panel.querySelectorAll("[data-goals]").forEach(part => { part.hidden = part.dataset.goals !== tab; });
@@ -193,20 +193,20 @@ export function createGoalsPanel({ onOpen, onMission, onMedal, onGrow, onNews })
         const { text } = describe(mission);
         setCoinText(news.querySelector("small"), text);
         news.querySelector("b").textContent = "Missão cumprida!";
-        news.querySelector("span").textContent = "🎯";
+        news.querySelector("span").innerHTML = `<i class="ic ic-alvo" aria-hidden="true"></i>`;
       } else if (store) {
         state.storageTasks[store].told = true;
         newsTab = "missions";
         news.querySelector("small").textContent = `${storeName(store)}: já dá para aumentar`;
         news.querySelector("b").textContent = "Missões cumpridas!";
-        news.querySelector("span").textContent = "🎯";
+        news.querySelector("span").innerHTML = `<i class="ic ic-alvo" aria-hidden="true"></i>`;
       } else {
         tellMedals(state, medals);
         newsTab = "medals";
         const [{ id, tier }] = medals, one = medals.length === 1;
-        news.querySelector("small").textContent = one ? CONFIG.medals[id].name : "Os feitos da sua fazenda valem prêmios";
+        news.querySelector("small").textContent = one ? CONFIG.medals[id].name : "Prêmios esperando";
         news.querySelector("b").textContent = one ? `Medalha de ${TIERS[tier - 1]}!` : `${medals.length} medalhas para receber!`;
-        news.querySelector("span").textContent = "🏅";
+        news.querySelector("span").innerHTML = `<i class="ic2 ic2-medalha" aria-hidden="true"></i>`;
       }
       news.hidden = false;
       newsTimer = setTimeout(hideNews, NEWS_TIME);

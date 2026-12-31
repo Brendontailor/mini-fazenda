@@ -63,13 +63,13 @@ export function createOpening({ account, openLogin }) {
     const ready = !!window.installInvite, steps = iphone && !installed;
     const file = location.protocol === "file:";
     install.hidden = installed || (!ready && !steps);
-    install.textContent = steps ? "📲 Colocar na Tela de Início" : "📲 Instalar app";
+    install.innerHTML = `<i class="ic2 ic2-instalar" aria-hidden="true"></i> ${steps ? "Colocar na Tela de Início" : "Instalar app"}`;
     // Em Mais a explicação fica sempre (menos já instalado): botão quando o
     // navegador oferece, passo a passo no iPhone, menu do navegador nos
     // outros e o aviso honesto no arquivo único, que não instala.
     more.hidden = installed;
     moreButton.hidden = !ready;
-    moreButton.textContent = "📲 Instalar app";
+    moreButton.innerHTML = `<i class="ic2 ic2-instalar" aria-hidden="true"></i> Instalar app`;
     more.querySelector('[data-install="iphone"]').hidden = !steps;
     more.querySelector('[data-install="generic"]').hidden = ready || steps || file;
     more.querySelector('[data-install="file"]').hidden = !file;

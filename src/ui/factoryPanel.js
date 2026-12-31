@@ -55,7 +55,7 @@ export function createFactoryPanel(root, { onMake, onCollect, onReform, onMove, 
       collect.textContent = `Recolher ${done}`;
       const works = reforming(item, now);
       find("reform").hidden = item.type !== "house";
-      find("reform").textContent = works ? `🔨 ${formatTime((works.readyAt - now) / 1000)}` : "🏡 Reformar";
+      find("reform").innerHTML = works ? `<i class="ic2 ic2-martelo" aria-hidden="true"></i> ${formatTime((works.readyAt - now) / 1000)}` : `<i class="ic ic-construcao" aria-hidden="true"></i> Reformar`;
       find("reform").setAttribute("aria-label", works ? "Ver a reforma em andamento" : "Escolher outro modelo de casa");
       find("store").hidden = !!CONFIG.items[item.type].stages || !!done || isWorking(item, now);
       for (const card of recipes.children) {

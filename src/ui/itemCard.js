@@ -28,7 +28,7 @@ export function fillItemCard(card, { key, name, text, fill = null }) {
 
 /** O botão do espaço. Com as missões cumpridas, ele já aumenta; antes disso, conta quantas foram. */
 export function fillRoomButton(button, { next, ready, done, total }) {
-  const html = ready ? `<b>↑ Aumentar para ${next}</b>` : `<b>🎯 Aumentar para ${next}</b><small>${done} de ${total} missões ›</small>`;
+  const html = ready ? `<b>↑ Aumentar para ${next}</b>` : `<b><i class="ic ic-alvo" aria-hidden="true"></i> Aumentar para ${next}</b><small>${done} de ${total} missões ›</small>`;
   if (button.shownHtml !== html) { button.shownHtml = html; button.innerHTML = html; }
   button.classList.toggle("primary", ready);
   button.setAttribute("aria-label", ready ? `Aumentar o espaço para ${next}` : `Ver as missões para caber ${next}. ${done} de ${total} cumpridas`);
